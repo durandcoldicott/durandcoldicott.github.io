@@ -99,6 +99,19 @@ async function migrateStore(env) {
 		await env.REO_KV.put(k.name, value, opts);
 	}
 	await env.REO_KV.put(P + "migrated", new Date().toISOString());
+	// Tell any old copy of Panana still bound only to the shared namespace to stand down.
+	await env.RATE_LIMIT_KV.put(P + "moved", new Date().toISOString());
+}
+
+// True in the website's Worker once Panana runs as its own Worker with its own
+// storage (reo:moved is set by the migration above). The old copy then stops
+// sending reminders and won't serve Panana from out-of-date data.
+let movedCache = { at: 0, moved: false };
+async function hasMoved(env) {
+	if (env.REO_KV || !env.RATE_LIMIT_KV) return false;
+	if (movedCache.moved || Date.now() - movedCache.at < 60000) return movedCache.moved;
+	movedCache = { at: Date.now(), moved: !!(await env.RATE_LIMIT_KV.get(P + "moved")) };
+	return movedCache.moved;
 }
 
 // Security headers for every Panana page and file
@@ -123,6 +136,7 @@ function secured(res) {
 	out.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 	out.headers.set("X-Frame-Options", "DENY");
 	out.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+	out.headers.set("X-Robots-Tag", "noindex, nofollow");
 	return out;
 }
 
@@ -964,6 +978,7 @@ function inWindow(minutes, hhmm) {
 export async function runReminders(env, nowMs = Date.now()) {
 	const kv = kvOf(env);
 	if (!kv) return { sent: 0 };
+	if (await hasMoved(env)) return { sent: 0, moved: true };
 	await ensureStore(env);
 	const subs = await listAll(kv, P + "push:");
 	if (!subs.length) return { sent: 0 };
@@ -1150,6 +1165,13 @@ async function handleApi(request, env, path) {
 export async function handlePanana(request, env, url) {
 	const path = url.pathname;
 
+	const pananaPath = path.startsWith("/api/reo/") || path === "/panana" || path.startsWith("/panana/");
+	if (pananaPath && (await hasMoved(env))) {
+		// Normally never reached: Panana's own Worker takes these addresses first.
+		return path.startsWith("/api/")
+			? json({ error: "Panana is updating — please try again in a moment." }, 503)
+			: new Response("Panana is updating — please reload in a moment.", { status: 503, headers: { "Content-Type": "text/plain", "Retry-After": "30", "Cache-Control": "no-store" } });
+	}
 	if (path.startsWith("/api/reo/")) {
 		if (!kvOf(env)) return json({ error: "Storage isn't configured." }, 503);
 		await ensureStore(env);
