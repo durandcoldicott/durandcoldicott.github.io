@@ -166,10 +166,17 @@ How each one fits in:
 | **Cycling** (gravel / MTB) | The biggest aerobic engine with low impact, so most extra volume can come from here | Power if there's a power meter, otherwise heart rate | Yes: endurance gravel rides, sweet spot or tempo, MTB rides counted as mixed intensity |
 | **Hiking** | Long, low-intensity days with lots of climbing. Builds legs and durability for trail running | Heart rate, plus vertical metres | Yes: as the "long day" option in base and build, especially before hilly events |
 | **Golf** | Life, not training, but walking 18 holes is real aerobic volume | Heart rate (or manual log if no watch) | No. **Enter regular golf as fixed commitments** (e.g. Saturday mornings) and the plan builds around it: golf counts as aerobic volume and isn't placed right before a key session |
+| **Gym** | Strength and durability: protects against running injuries and keeps power on the bike | Garmin strength activity (heart rate), or session RPE × minutes. Sets and reps come through if recorded on the watch | Yes. **Your existing gym days become fixed slots**, and the plan sets their focus by phase (see below) |
 
 **Run-specific safety rule:** run volume gets its own ramp limit (about 10% a week, with a "long run at most 30-35% of weekly run time" check), separate from total load. When you want more fitness, it comes from bike and hike volume first, so total load can climb faster than run load without the injury risk.
 
-**Strength:** two short sessions a week (20-30 min, runner-focused: single-leg work, calves, hips, core) in base and build, one in peak, none in taper. Logged and given points, never substituted.
+**Gym / strength:** built around the gym days you already have rather than adding new ones.
+- **Base:** 2-3 sessions a week. Heavier lifting (squat or trap-bar deadlift, split squats, step-ups, calf raises, hip and core work), plus upper body as you like.
+- **Build:** 2 sessions. Keep the heavy lifts but with less volume, and add plyometrics (hops, bounds, box jumps) for running economy.
+- **Peak:** 1 maintenance session. **Taper:** 1 light session early in race week, or none.
+- **Scheduling:** heavy leg days go on the same day as a hard run or ride (hard days hard, easy days easy), or the day after an easy one. Never the day before a key session or long run.
+- **Fatigue:** gym load counts toward fatigue (ATL) and readiness, so a big leg day shows up in the next morning's numbers.
+- Gym sessions get points and a weekly *Strength* tick but are never substituted, and a missed one is never rescheduled on top of a key day.
 
 ---
 
@@ -186,6 +193,31 @@ Chart each over time with event dates marked as vertical lines, so it's clear wh
 - **Recovery:** HRV with its normal band, resting HR, sleep. Weight if you want it.
 - **Benchmark tests:** a test every 6-8 weeks (e.g. 20-min FTP, 5k time trial, 30-min run test). Scheduled automatically at the end of recovery weeks, and the results update zones automatically.
 - **Races:** result against goal, and against predicted (from markers).
+
+### 4.1 The two signature views (from the Strava Premium screens you liked)
+
+Built in our own style. These are the two views to get right first.
+
+**A. Fitness line: the cumulative effect of training**
+- A smooth fitness (CTL) line over time, with range tabs: **1M / 3M / 6M / 1Y / 2Y / All**.
+- A big headline number for the selected range: "**+86 pts (+573%) over 6 months**", green up or amber down.
+- Small markers on the line for key moments: races, benchmark tests, PBs, the start of each block. Tap one to see the activity.
+- Drag or tap anywhere for that day's fitness value and what you did.
+- Toggles to overlay **fatigue (ATL)** and **form (TSB)** as a fitness-and-freshness chart, and a dashed **projection to each A event** if you follow the plan.
+- A sport filter (all, run, ride, hike) so the run-only trend is visible too.
+- Event dates are drawn as vertical lines, so it's clear whether each block worked.
+
+**B. Training log: bubble calendar**
+- One row per week, Mon-Sun columns, scrolling back through every year of history.
+- **One bubble per session, sized by load** (option: by duration or distance). Several sessions on one day are shown as small bubbles side by side.
+- **Colour by sport:** run, ride, hike, gym and golf each get their own colour. **Races in a strong accent colour.** Intensity sessions get a hatched or darker fill so the hard days stand out.
+- The session name under each bubble ("6x8 min @ threshold", "Easy 45 with strides").
+- **On the left of each row:** that week's total (load, plus hours and km per sport) and a progress bar against the week's target. The bar fills green past 100%.
+- **Future weeks show the plan in the same layout.** Planned sessions are hollow outlines; done ones are filled. A substituted session shows the planned outline with the actual sport's fill inside (e.g. a run outline filled with golf colour). A missed one stays as a faint outline, with no red, in line with the "never shame" rule.
+- Tap a bubble for the activity or session details, or long-press to move a planned session.
+- The week rows double as the weekly streak: a small tick on weeks that counted.
+
+The plain line charts for each marker (HRV, resting HR, threshold pace and so on) sit under these two as a third tab.
 
 Optional later: activity route maps (Leaflet with OpenStreetMap tiles) and a heatmap of everywhere you've trained.
 
@@ -244,7 +276,8 @@ The aim is to make turning up rewarding, including on easy and rest days. A typi
 1. **Today:** readiness (green/amber/red with the reason), today's session (already on the watch), the 10-second check-in, weekly rings, streak, and a "did something else" quick log.
 2. **Week:** 7-10 days ahead. Drag to swap days. Shows the load target against what's planned.
 3. **Season:** timeline of events and phases, CTL projection toward each A event.
-4. **Trends:** the marker charts above.
+4. **Trends:** the fitness line (4.1 A), then the marker charts.
+   The **Week** screen opens on the bubble training log (4.1 B), with the current week at the top and future planned weeks above it.
 5. **Events:** add or edit A/B/C races and goals.
 6. **Log:** every automatic plan change and why.
 
@@ -261,7 +294,7 @@ Each phase ends with something usable on the phone.
 | 0 | **Setup (~1 hour, by hand):** intervals.icu account already exists. Check in its Settings: Garmin is connected with activities **and wellness** (HRV, sleep, resting HR) syncing; the option to send planned workouts to Garmin is on; history goes back at least a year (request an older Garmin import if not); zones and thresholds are roughly right. Then copy the API key and athlete ID (Settings → Developer Settings). Cloudflare: create the D1 database `train`, create the Access application for `durand.nz/train*`. Create the private GitHub repo `train-app`. Apply to the Garmin Developer Program (optional, in parallel). | Wellness and a year of history visible in intervals.icu; API key saved |
 | 1 | **Skeleton:** `train` Worker plus the service binding from durand.nz, Access JWT check, empty PWA, D1 schema and migrations. | `durand.nz/train` asks you to log in, then shows "hello" |
 | 2 | **Ingest:** backfill all history, then the 15-minute cron sync for activities and wellness. Compute `daily_load`. | New ride or run appears within 15 min of the Garmin upload |
-| 3 | **Trends:** dashboard charts for section 4. | You can see a year of CTL, HRV and EF |
+| 3 | **Trends:** the fitness line and the bubble training log first (4.1), then the marker charts. | Scroll back a year in the bubble log, and see 6 months of fitness with the % change |
 | 4 | **Events and macro:** add events, auto phases, weekly targets, season view. | 2027 A/B/C events entered and phases shown |
 | 5 | **Sessions:** session library (templates per sport and phase) → generate the 7-10 day window → push to intervals.icu → watch. | Tomorrow's workout is on the watch |
 | 5b | **Substitutions and basic game:** match activities to sessions, bucket credits, manual log, XP, weekly streak, rings. Built straight after phase 5 so it's live from the first week of the plan. | Golf instead of a run shows as substituted and the streak holds |
@@ -282,7 +315,7 @@ Phases 0-3 alone are already more useful than free Strava. Aim to have 0-5 done 
 2. **2027 events:** which ones, and which are A races? (Trail run, road run, gravel race, MTB event or multi-day hike?) Also: what golf do you play regularly, on which days?
 3. **Time available:** typical hours per week, which days are long-session days, and fixed rest days.
 4. **Watch model:** check it supports HRV Status / overnight HRV and structured workouts.
-5. **Strength or mobility:** plan it too, or just log it?
+5. **Gym:** which days do you usually go, and what kind of training (free weights, machines, classes)? Is the watch used to record sets and reps?
 6. **Current baselines:** a recent 5k or 10k time, threshold pace, or FTP? If not, Phase 5 schedules a test week first (a 30-min run test, plus a 20-min ride test if there's power).
 
 ## 9. Costs and risks
