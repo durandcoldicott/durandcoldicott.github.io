@@ -159,7 +159,7 @@ Each phase ends with something usable on the phone.
 
 | # | Phase | Done when |
 |---|---|---|
-| 0 | **Setup (~1 hour, by hand):** intervals.icu account → connect Garmin (check the "upload planned workouts to Garmin" setting) → let it backfill history → copy the API key and athlete ID. Cloudflare: create the D1 database `train`, create the Access application for `durand.nz/train*`. Create the private GitHub repo `train-app`. Apply to the Garmin Developer Program (optional, in parallel). | History is visible in intervals.icu |
+| 0 | **Setup (~1 hour, by hand):** intervals.icu account already exists. Check in its Settings: Garmin is connected with activities **and wellness** (HRV, sleep, resting HR) syncing; the option to send planned workouts to Garmin is on; history goes back at least a year (request an older Garmin import if not); zones and thresholds are roughly right. Then copy the API key and athlete ID (Settings → Developer Settings). Cloudflare: create the D1 database `train`, create the Access application for `durand.nz/train*`. Create the private GitHub repo `train-app`. Apply to the Garmin Developer Program (optional, in parallel). | Wellness and a year of history visible in intervals.icu; API key saved |
 | 1 | **Skeleton:** `train` Worker plus the service binding from durand.nz, Access JWT check, empty PWA, D1 schema and migrations. | `durand.nz/train` asks you to log in, then shows "hello" |
 | 2 | **Ingest:** backfill all history, then the 15-minute cron sync for activities and wellness. Compute `daily_load`. | New ride or run appears within 15 min of the Garmin upload |
 | 3 | **Trends:** dashboard charts for section 4. | You can see a year of CTL, HRV and EF |
