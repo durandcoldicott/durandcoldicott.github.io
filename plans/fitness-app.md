@@ -303,6 +303,11 @@ Each phase ends with something usable on the phone.
 
 Phases 0-3 alone are already more useful than free Strava. Aim to have 0-5 done before January base training starts and 6 within the first month, when there's enough baseline data to calibrate it.
 
+### Progress
+
+- **Phases 1-3 built** (Dec 2026) in the private `train-app` repo: sign-in check, D1 schema, intervals.icu history import and 15-minute sync, Today tiles, the fitness line, the bubble training log and the marker charts. Its README has the deploy steps. This repo's `_worker.js` and `wrangler.toml` now hand `/train` to it (deploy `train` first).
+- Next: phase 0 setup on the PC and the first deploy, then phase 4 (events).
+
 ### Prompt to start on the home PC
 
 > Read `plans/fitness-app.md` in my durandcoldicott.github.io repo. Create a new private repo `train-app` (a Cloudflare Worker named `train` with D1) and do Phase 1, following how `recipe-vault` / We Hungry is wired to durand.nz.

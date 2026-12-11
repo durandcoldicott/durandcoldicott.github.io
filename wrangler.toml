@@ -10,13 +10,21 @@ binding = "ASSETS"
 # /reo is its old address, which the Worker redirects.
 # /wehungry (the recipe app) is a separate Worker, reached through the service
 # binding below; nothing for it lives in this folder.
-run_worker_first = ["/panana", "/panana/*", "/reo", "/reo/*", "/wehungry", "/wehungry/*"]
+run_worker_first = ["/panana", "/panana/*", "/reo", "/reo/*", "/wehungry", "/wehungry/*", "/train", "/train/*"]
 
 # We Hungry: its own Worker ("recipe-vault", in Desktop\recipe-app) with its
 # own database, photos and sign-in. This site just hands /wehungry requests to it.
 [[services]]
 binding = "WEHUNGRY"
 service = "recipe-vault"
+
+# Train: the private training app, its own Worker ("train", in the private
+# train-app repo) with its own D1 database. Cloudflare Access signs you in on
+# durand.nz/train before the request gets here; this site just hands it over.
+# Deploy the train Worker first: this binding needs it to exist.
+[[services]]
+binding = "TRAIN"
+service = "train"
 
 # Panana practice reminders (push notifications) are checked every 15 minutes.
 [triggers]

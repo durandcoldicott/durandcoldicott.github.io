@@ -146,6 +146,13 @@ export default {
 			return env.WEHUNGRY.fetch(request);
 		}
 
+		// Train (private training app) runs in its own Worker behind Cloudflare Access,
+		// and checks the Access sign-in itself. Hand the request over untouched.
+		if (url.pathname === "/train" || url.pathname.startsWith("/train/")) {
+			if (!env.TRAIN) return new Response("Train isn't connected here.", { status: 503, headers: { "Content-Type": "text/plain", "X-Robots-Tag": "noindex" } });
+			return env.TRAIN.fetch(request);
+		}
+
 		const panana = await handlePanana(request, env, url);
 		if (panana) return panana;
 
