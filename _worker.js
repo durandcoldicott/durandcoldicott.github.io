@@ -146,6 +146,13 @@ export default {
 			return env.WEHUNGRY.fetch(request);
 		}
 
+		// Zoniq (private training app) runs in its own Worker behind Cloudflare Access,
+		// and checks the Access sign-in itself. Hand the request over untouched.
+		if (url.pathname === "/zoniq" || url.pathname.startsWith("/zoniq/")) {
+			if (!env.ZONIQ) return new Response("Zoniq isn't connected here.", { status: 503, headers: { "Content-Type": "text/plain", "X-Robots-Tag": "noindex" } });
+			return env.ZONIQ.fetch(request);
+		}
+
 		const panana = await handlePanana(request, env, url);
 		if (panana) return panana;
 
