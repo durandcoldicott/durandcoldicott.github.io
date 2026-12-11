@@ -19,7 +19,7 @@ binding = "WEHUNGRY"
 service = "recipe-vault"
 
 # Train: the private training app, its own Worker ("train", in the private
-# train-app repo) with its own D1 database. Cloudflare Access signs you in on
+# zoniq repo) with its own D1 database. Cloudflare Access signs you in on
 # durand.nz/train before the request gets here; this site just hands it over.
 # Deploy the train Worker first: this binding needs it to exist.
 [[services]]

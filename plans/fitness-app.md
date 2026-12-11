@@ -29,7 +29,7 @@ The app is still your own: intervals.icu is only the data pipe. Every activity a
 
 The site already sends `/wehungry` to its own Worker (`recipe-vault`) through a service binding. Do the same here:
 
-- New Worker **`train`** in its own **private** GitHub repo, e.g. `Desktop\train-app`. This website repo is **public**, so training data, health notes and the plan logic shouldn't live in it.
+- New Worker **`train`** in its own **private** GitHub repo, e.g. `zoniq`. This website repo is **public**, so training data, health notes and the plan logic shouldn't live in it.
 - `durand.nz/train/*` → service binding `TRAIN` → `train` Worker. That's about 5 lines in `_worker.js` and `wrangler.toml`.
 - Storage: **Cloudflare D1** (SQLite) rather than KV. This is time-series data you'll want to query by date range, and the free tier covers it easily.
 - Front end: a PWA (installable from Safari or Chrome to the home screen), the same approach as Panana.
@@ -291,7 +291,7 @@ Each phase ends with something usable on the phone.
 
 | # | Phase | Done when |
 |---|---|---|
-| 0 | **Setup (~1 hour, by hand):** intervals.icu account already exists. Check in its Settings: Garmin is connected with activities **and wellness** (HRV, sleep, resting HR) syncing; the option to send planned workouts to Garmin is on; history goes back at least a year (request an older Garmin import if not); zones and thresholds are roughly right. Then copy the API key and athlete ID (Settings → Developer Settings). Cloudflare: create the D1 database `train`, create the Access application for `durand.nz/train*`. Create the private GitHub repo `train-app`. Apply to the Garmin Developer Program (optional, in parallel). | Wellness and a year of history visible in intervals.icu; API key saved |
+| 0 | **Setup (~1 hour, by hand):** intervals.icu account already exists. Check in its Settings: Garmin is connected with activities **and wellness** (HRV, sleep, resting HR) syncing; the option to send planned workouts to Garmin is on; history goes back at least a year (request an older Garmin import if not); zones and thresholds are roughly right. Then copy the API key and athlete ID (Settings → Developer Settings). Cloudflare: create the D1 database `train`, create the Access application for `durand.nz/train*`. Create the private GitHub repo `zoniq` (done). Apply to the Garmin Developer Program (optional, in parallel). | Wellness and a year of history visible in intervals.icu; API key saved |
 | 1 | **Skeleton:** `train` Worker plus the service binding from durand.nz, Access JWT check, empty PWA, D1 schema and migrations. | `durand.nz/train` asks you to log in, then shows "hello" |
 | 2 | **Ingest:** backfill all history, then the 15-minute cron sync for activities and wellness. Compute `daily_load`. | New ride or run appears within 15 min of the Garmin upload |
 | 3 | **Trends:** the fitness line and the bubble training log first (4.1), then the marker charts. | Scroll back a year in the bubble log, and see 6 months of fitness with the % change |
@@ -305,12 +305,12 @@ Phases 0-3 alone are already more useful than free Strava. Aim to have 0-5 done 
 
 ### Progress
 
-- **Phases 1-3 built** (Dec 2026) in the private `train-app` repo: sign-in check, D1 schema, intervals.icu history import and 15-minute sync, Today tiles, the fitness line, the bubble training log and the marker charts. Its README has the deploy steps. This repo's `_worker.js` and `wrangler.toml` now hand `/train` to it (deploy `train` first).
+- **Phases 1-3 built** (Dec 2026) in the private `zoniq` repo: sign-in check, D1 schema, intervals.icu history import and 15-minute sync, Today tiles, the fitness line, the bubble training log and the marker charts. Its README has the deploy steps. This repo's `_worker.js` and `wrangler.toml` now hand `/train` to it (deploy `train` first).
 - Next: phase 0 setup on the PC and the first deploy, then phase 4 (events).
 
 ### Prompt to start on the home PC
 
-> Read `plans/fitness-app.md` in my durandcoldicott.github.io repo. Create a new private repo `train-app` (a Cloudflare Worker named `train` with D1) and do Phase 1, following how `recipe-vault` / We Hungry is wired to durand.nz.
+> Read `plans/fitness-app.md` in my durandcoldicott.github.io repo, then carry on in my private `zoniq` repo (the Cloudflare Worker `train`) from where its README's status table leaves off.
 
 ---
 
