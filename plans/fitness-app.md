@@ -67,6 +67,10 @@ Phone (PWA at durand.nz/train) ◄── Cloudflare Access ◄── durand.nz W
 | `events` | name, date, sport, priority **A/B/C**, distance, goal (time or finish), notes |
 | `phases` | event_id, phase (`base`/`build`/`peak`/`taper`/`race`/`recovery`), start, end, weekly load target range |
 | `planned_sessions` | date, sport, type (easy, long, tempo, threshold, VO2, strength, rest), target load, duration, structured steps (JSON), status (`planned`/`done`/`missed`/`swapped`), pushed_to_garmin_at |
+| `session_matches` | planned_session_id, activity_id (or manual log id), credit 0-1 per bucket (aerobic, intensity, sport-specific, strength), how it was matched (`auto`, `confirmed`, `manual`) |
+| `manual_logs` | date, activity (golf, surf, gym, garden...), duration, RPE 1-10, notes. For things done without the watch |
+| `xp_ledger` | date, points, reason, source (session, check-in, streak, badge). Append-only, so totals can always be recomputed |
+| `badges` | badge id, earned date, the activity or marker that earned it |
 | `adjustments` | date, rule fired, inputs (readiness numbers), what changed, reason in plain English. **This is the audit trail, so you can always see why the plan changed.** |
 | `settings` | zones, thresholds, available days/hours per week, sports, rest-day preference |
 
@@ -113,7 +117,7 @@ The thresholds live in `settings` so they can be tuned once real data shows what
 - **One amber:** keep the session but cap intensity (threshold becomes tempo, VO2 becomes threshold).
 - **Two or more amber, or one red:** today becomes easy aerobic or rest. Move the key session up to 2 days later. If it can't fit, drop it and don't cram it in.
 - **Red for 3+ days, or ACWR above 1.5:** insert an unplanned recovery week, shift the block back, and recompute the macro. Warn you if an A event is now at risk.
-- **Missed sessions:** never "make up" volume. Re-plan the rest of the week to the remaining load target.
+- **Missed sessions:** never "make up" volume. Re-plan the rest of the week to the remaining load target. Anything else you did that day counts toward it (see 3.5).
 - **Under-loaded** (ACWR below 0.8 for 10+ days, not in taper): add volume back gradually.
 - **Illness or injury toggle:** freeze the plan, then return-to-training ramp at 50% → 75% → 100% over about 2 weeks.
 - **Plateau detection:** if markers (eFTP, threshold pace, efficiency factor) are flat for 6+ weeks in build, change the stimulus (e.g. swap VO2 work for threshold-heavy work) rather than adding more of the same.
@@ -121,6 +125,36 @@ The thresholds live in `settings` so they can be tuned once real data shows what
 ### 3.4 Optional AI weekly review
 
 Each Sunday, send the week's numbers and the `adjustments` log to Claude, using the API key the site already has for the concierge. Get back a short plain-English review and suggestions for next week. **The rules engine stays in charge.** The AI explains and suggests; it doesn't change the plan without you tapping "accept".
+
+### 3.5 Life happens: substitutions and partial credit
+
+You'll miss sessions and do other things instead. The plan should treat **any** movement as training that counts for something, not as a missed session plus an unrelated extra.
+
+**Every activity has a load, whatever the sport.** Garmin records heart rate for golf, walks, hikes, surfing, gym and so on, and intervals.icu turns that into a training load. Done without the watch? A 10-second manual log (activity, minutes, RPE) gives a session-RPE load (minutes × RPE), the standard way to measure training without data.
+
+**Each planned session is split into what it's for**, and a substitute earns credit only for the parts it actually trains:
+
+| Bucket | Example sessions | What can stand in for it |
+|---|---|---|
+| Aerobic volume | easy run, endurance ride, long session | almost anything sustained: golf (walking), hike, surf, MTB, swim |
+| Intensity | threshold, VO2, hill reps | only hard efforts of a similar length. Team sports or a hard MTB ride count in part |
+| Sport-specific | run time on feet, bike time in the saddle | only that sport. Needed for impact tolerance and race readiness |
+| Strength | gym, core | gym, climbing, heavy gardening, in part |
+
+**Worked example: planned 30 min easy run, actually played 4 h of golf, walking.**
+- About 4 h of low-intensity walking at a raised heart rate: roughly 1.5-2.5× the run's load, depending on your heart rate.
+- Aerobic volume: **100% credit** (capped at 100%).
+- Run-specific: **0%**. The engine notes a small run-volume gap and adds 5-10 min to an easy run later in the week if readiness allows. It never doubles up.
+- Fatigue: the extra load counts toward ATL, so if your legs are tired tomorrow, tomorrow's readiness reflects it.
+- Gamification: the session counts as **done (substituted)**, the streak holds, and you get a *Life Happens* credit (section 5).
+
+**Matching is automatic, with one tap to fix.** An activity on the same day as a planned session (or the day after) is matched to it. If it's a different sport, the app asks "Did this replace your run?" with yes as the default, and a wrong guess is one tap to undo.
+
+**Rules that stop this being gamed:**
+- A substitute can't stand in for a **key session** (the week's 1-2 intensity sessions or the long session). Those are moved, not ticked off.
+- Credit is capped at 100% per session. Four hours of golf doesn't pay off next week's sessions too.
+- In the last 3 weeks before an A event, sport-specific sessions can't be substituted at all.
+- Weekly totals come from what you actually did, so the plan always reflects reality whatever's been ticked.
 
 ---
 
@@ -140,9 +174,56 @@ Optional later: activity route maps (Leaflet with OpenStreetMap tiles) and a hea
 
 ---
 
-## 5. Phone screens
+## 5. Gamification: reward consistency, not just effort
 
-1. **Today:** readiness (green/amber/red with the reason), today's session (already on the watch), and the 10-second check-in.
+The aim is to make turning up rewarding, including on easy and rest days. A typical fitness app rewards doing more, which is exactly what this app should stop you doing on a red day. So **points follow the plan, not the volume.**
+
+### 5.1 Points (XP)
+
+| Action | XP |
+|---|---|
+| Planned session done as prescribed | 10 per 30 min, up to 50 |
+| Key session hit (intervals completed, RPE about as planned) | +20 |
+| Adjusted session done as adjusted (e.g. easy instead of threshold on an amber day) | **full points** plus a *Listened to your body* bonus of +10 |
+| Planned rest day taken as rest | 10 |
+| Substitute activity (3.5) | points × credit, plus +5 *Life Happens* |
+| Morning check-in | 3 |
+| Benchmark test done | 50 |
+| Going well over the plan (over 120% of the day's load), or training hard on a red day | **0 extra**. A gentle note instead |
+
+### 5.2 Streaks that forgive
+
+- **Weekly streak, not daily.** A week counts if you hit **at least 80% of its load target, or at least 80% of its sessions** (substitutes included). Daily streaks punish rest days and illness, so there are none.
+- **One "Life Happens" pass per 4 weeks**, earned automatically. It saves a streak when a week falls short. Unused passes stack up to 2.
+- Illness or injury mode pauses the streak instead of breaking it.
+
+### 5.3 Levels and badges tied to real fitness
+
+- **Level = your fitness (CTL).** It goes up as you get fitter and slips if you stop, so it can't be farmed with points. XP is the day-to-day reward; level is the honest one.
+- **Badges** for real things:
+  - Markers: new eFTP, threshold pace PB, a 5k or 10k PB, aerobic decoupling under 5% on a long run, HRV baseline up 5%.
+  - Consistency: 4 / 12 / 26 / 52-week streaks, a full block completed, a recovery week actually taken easy.
+  - Life Happens: *Multisport* (5 different sports in a month), *Weekend Warrior* (golf and still hit the weekly target), *Comeback* (back to full training after illness).
+  - Events: finished, beat the goal, beat the predicted time.
+
+### 5.4 Every week and every season
+
+- **Three weekly rings** on the Today screen: *Train* (load against target), *Key* (key sessions hit), *Recover* (sleep plus check-ins). Close all three for a perfect week.
+- **Season path to each A event:** a progress bar from today to race day, with each completed block as a milestone and a projected fitness (CTL) on the day.
+- **Monthly challenge** from your own data, e.g. "3 long runs over 90 min" in base, or "a check-in every day this month".
+- **Sunday summary push:** rings, XP, streak, any new badges, and one line on next week.
+
+### 5.5 What to avoid
+
+- Never shame a miss ("you broke your streak!"). Misses are shown neutrally, and the plan just re-flows.
+- Never reward overtraining, junk volume, or ignoring a red day.
+- No leaderboard with strangers. A friends group, like Panana's, could come later if you want it.
+
+---
+
+## 6. Phone screens
+
+1. **Today:** readiness (green/amber/red with the reason), today's session (already on the watch), the 10-second check-in, weekly rings, streak, and a "did something else" quick log.
 2. **Week:** 7-10 days ahead. Drag to swap days. Shows the load target against what's planned.
 3. **Season:** timeline of events and phases, CTL projection toward each A event.
 4. **Trends:** the marker charts above.
@@ -153,7 +234,7 @@ Morning push notification (reusing Panana's web-push code): "Amber today, HRV is
 
 ---
 
-## 6. Build phases (on the home PC)
+## 7. Build phases (on the home PC)
 
 Each phase ends with something usable on the phone.
 
@@ -165,8 +246,9 @@ Each phase ends with something usable on the phone.
 | 3 | **Trends:** dashboard charts for section 4. | You can see a year of CTL, HRV and EF |
 | 4 | **Events and macro:** add events, auto phases, weekly targets, season view. | 2027 A/B/C events entered and phases shown |
 | 5 | **Sessions:** session library (templates per sport and phase) → generate the 7-10 day window → push to intervals.icu → watch. | Tomorrow's workout is on the watch |
+| 5b | **Substitutions and basic game:** match activities to sessions, bucket credits, manual log, XP, weekly streak, rings. Built straight after phase 5 so it's live from the first week of the plan. | Golf instead of a run shows as substituted and the streak holds |
 | 6 | **Adaptive:** morning check-in, readiness scoring, rules, adjustment log, morning push. | A low-HRV morning automatically softens the day |
-| 7 | **Polish:** benchmark-test scheduling, plateau detection, AI weekly review, maps. | |
+| 7 | **Polish:** badges, levels, monthly challenges, Sunday summary push, benchmark-test scheduling, plateau detection, AI weekly review, maps. | |
 
 Phases 0-3 alone are already more useful than free Strava. Aim to have 0-5 done before January base training starts and 6 within the first month, when there's enough baseline data to calibrate it.
 
@@ -176,7 +258,7 @@ Phases 0-3 alone are already more useful than free Strava. Aim to have 0-5 done 
 
 ---
 
-## 7. Things to decide before Phase 4
+## 8. Things to decide before Phase 4
 
 1. **Sports:** run only, bike only, triathlon, or mixed (e.g. trail plus MTB)? This decides which load model and session library to build first.
 2. **2027 events:** which ones, and which are A races?
@@ -185,7 +267,7 @@ Phases 0-3 alone are already more useful than free Strava. Aim to have 0-5 done 
 5. **Strength or mobility:** plan it too, or just log it?
 6. **Current baselines:** any recent FTP or 5k / 10k time? If not, Phase 5 schedules a test week first.
 
-## 8. Costs and risks
+## 9. Costs and risks
 
 - **Cost:** $0. Cloudflare Workers, D1 and Access free tiers, intervals.icu free tier. The optional AI review costs cents a month on the existing API key.
 - **intervals.icu changes or goes away:** every record is stored in D1, so only the pipe would need replacing (Garmin Developer API, or FIT file upload).
