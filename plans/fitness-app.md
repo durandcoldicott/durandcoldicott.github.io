@@ -136,10 +136,10 @@ You'll miss sessions and do other things instead. The plan should treat **any** 
 
 | Bucket | Example sessions | What can stand in for it |
 |---|---|---|
-| Aerobic volume | easy run, endurance ride, long session | almost anything sustained: golf (walking), hike, surf, MTB, swim |
-| Intensity | threshold, VO2, hill reps | only hard efforts of a similar length. Team sports or a hard MTB ride count in part |
-| Sport-specific | run time on feet, bike time in the saddle | only that sport. Needed for impact tolerance and race readiness |
-| Strength | gym, core | gym, climbing, heavy gardening, in part |
+| Aerobic volume | easy run, endurance ride, long session | almost anything sustained: walking golf, hike, gravel or MTB ride |
+| Intensity | threshold, VO2, hill reps | only hard efforts of a similar length. A punchy MTB ride or a steep, fast hike counts in part |
+| Sport-specific | run time on feet, bike time in the saddle | only that sport, except that hiking gives partial run credit (time on feet, descending) |
+| Strength | gym, core | gym; steep hiking with a pack, in part |
 
 **Worked example: planned 30 min easy run, actually played 4 h of golf, walking.**
 - About 4 h of low-intensity walking at a raised heart rate: roughly 1.5-2.5× the run's load, depending on your heart rate.
@@ -156,6 +156,21 @@ You'll miss sessions and do other things instead. The plan should treat **any** 
 - In the last 3 weeks before an A event, sport-specific sessions can't be substituted at all.
 - Weekly totals come from what you actually did, so the plan always reflects reality whatever's been ticked.
 
+### 3.6 Your sports: running, hiking, golf, cycling (MTB / gravel)
+
+How each one fits in:
+
+| Sport | Role in the plan | How its load is measured | Planned by the app? |
+|---|---|---|---|
+| **Running** | Main sport for specific fitness. Also the most injury-prone, because of impact | Pace-based load (rTSS from threshold pace), falling back to heart rate on trails | Yes: easy, long, strides, tempo, threshold, hills, VO2 |
+| **Cycling** (gravel / MTB) | The biggest aerobic engine with low impact, so most extra volume can come from here | Power if there's a power meter, otherwise heart rate | Yes: endurance gravel rides, sweet spot or tempo, MTB rides counted as mixed intensity |
+| **Hiking** | Long, low-intensity days with lots of climbing. Builds legs and durability for trail running | Heart rate, plus vertical metres | Yes: as the "long day" option in base and build, especially before hilly events |
+| **Golf** | Life, not training, but walking 18 holes is real aerobic volume | Heart rate (or manual log if no watch) | No. **Enter regular golf as fixed commitments** (e.g. Saturday mornings) and the plan builds around it: golf counts as aerobic volume and isn't placed right before a key session |
+
+**Run-specific safety rule:** run volume gets its own ramp limit (about 10% a week, with a "long run at most 30-35% of weekly run time" check), separate from total load. When you want more fitness, it comes from bike and hike volume first, so total load can climb faster than run load without the injury risk.
+
+**Strength:** two short sessions a week (20-30 min, runner-focused: single-leg work, calves, hips, core) in base and build, one in peak, none in taper. Logged and given points, never substituted.
+
 ---
 
 ## 4. Fitness markers to track and chart
@@ -163,8 +178,10 @@ You'll miss sessions and do other things instead. The plan should treat **any** 
 Chart each over time with event dates marked as vertical lines, so it's clear whether a block worked:
 
 - **Load:** CTL (fitness), ATL (fatigue), TSB (form) as the classic performance chart, plus weekly hours and load by sport.
-- **Aerobic engine:** efficiency factor (pace or power per heartbeat) on easy sessions, aerobic decoupling on long sessions (under 5% means aerobically fit for that duration), and the Garmin VO2max estimate.
-- **Thresholds:** eFTP (bike), threshold pace or critical speed (run), CSS (swim, if relevant).
+- **Aerobic engine:** efficiency factor on easy sessions (run pace per heartbeat; ride power per heartbeat, or speed per heartbeat on a repeat gravel loop without power), aerobic decoupling on long sessions (under 5% means aerobically fit for that duration), and the Garmin VO2max estimate.
+- **Thresholds:** threshold pace or critical speed (run), eFTP (bike, if there's a power meter), threshold HR in both.
+- **Hiking:** climbing rate (vertical metres per hour) at a given heart rate. It rises as uphill fitness improves, and it's a good marker for trail running too.
+- **Golf:** just the steps and load it adds each week, as context.
 - **Best efforts:** power- and pace-duration curves, this season against last season and all-time.
 - **Recovery:** HRV with its normal band, resting HR, sleep. Weight if you want it.
 - **Benchmark tests:** a test every 6-8 weeks (e.g. 20-min FTP, 5k time trial, 30-min run test). Scheduled automatically at the end of recovery weeks, and the results update zones automatically.
@@ -203,7 +220,8 @@ The aim is to make turning up rewarding, including on easy and rest days. A typi
 - **Badges** for real things:
   - Markers: new eFTP, threshold pace PB, a 5k or 10k PB, aerobic decoupling under 5% on a long run, HRV baseline up 5%.
   - Consistency: 4 / 12 / 26 / 52-week streaks, a full block completed, a recovery week actually taken easy.
-  - Life Happens: *Multisport* (5 different sports in a month), *Weekend Warrior* (golf and still hit the weekly target), *Comeback* (back to full training after illness).
+  - Sports: *Summit* (1,000 m climbed hiking in a day), *Everest month* (8,848 m climbed across all sports in a month), *Gravel century* (100 km ride), *18 and done* (walked a round, still hit the weekly target).
+  - Life Happens: *All four* (run, ride, hike and golf in one week), *Weekend Warrior* (golf and still hit the weekly target), *Comeback* (back to full training after illness).
   - Events: finished, beat the goal, beat the predicted time.
 
 ### 5.4 Every week and every season
@@ -260,12 +278,12 @@ Phases 0-3 alone are already more useful than free Strava. Aim to have 0-5 done 
 
 ## 8. Things to decide before Phase 4
 
-1. **Sports:** run only, bike only, triathlon, or mixed (e.g. trail plus MTB)? This decides which load model and session library to build first.
-2. **2027 events:** which ones, and which are A races?
+1. ~~Sports~~ Decided: running, hiking, golf, cycling (MTB / gravel). See 3.6. Still to check: **is there a power meter on either bike?** If not, cycling load uses heart rate, which works fine.
+2. **2027 events:** which ones, and which are A races? (Trail run, road run, gravel race, MTB event or multi-day hike?) Also: what golf do you play regularly, on which days?
 3. **Time available:** typical hours per week, which days are long-session days, and fixed rest days.
 4. **Watch model:** check it supports HRV Status / overnight HRV and structured workouts.
 5. **Strength or mobility:** plan it too, or just log it?
-6. **Current baselines:** any recent FTP or 5k / 10k time? If not, Phase 5 schedules a test week first.
+6. **Current baselines:** a recent 5k or 10k time, threshold pace, or FTP? If not, Phase 5 schedules a test week first (a 30-min run test, plus a 20-min ride test if there's power).
 
 ## 9. Costs and risks
 
