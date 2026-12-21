@@ -49,12 +49,18 @@ async function play(wav) {
 	return new Promise((r) => { src.onended = r; });
 }
 
-// ---- Panana rules: syllables and stress ---------------------------------
+// ---- Panana rules: syllables, gliding vowels and stress -------------------
+// Vowels next to each other glide together — inside a word (koe, kei, wai)
+// and across words (ake au) — so a phrase is spoken as one stream with no
+// gaps, and the vowel pairs below make a single gliding syllable (the same
+// pairs the app's ⓘ syllable breakdown joins).
 const VOWEL = { a: "a", e: "e", i: "i", o: "O", u: 'u"', ā: "a:", ē: "e:", ī: "i:", ō: "O:", ū: 'u":' };
 const PLAIN = { ā: "a", ē: "e", ī: "i", ō: "o", ū: "u" };
 const PAIRS = new Set(["ae", "ai", "ao", "au", "oe", "oi", "ou", "ei", "eu"]);
+// eSpeak's own gliding sounds where it has one; other pairs are two vowels with no break
+const GLIDE = { ai: "aI", ao: "aU", au: 'au"', oi: "oI", ou: 'ou"', ei: "ei", eu: 'eu"' };
 
-// "whānau" → [{c:"f",v:"ā",t:"whā"}, …]; null if it isn't spelled like te reo
+// "whānau" → [{c:"f", v:"ā", t:"whā"}, {c:"n", v:"a", v2:"u", t:"nau"}]; null if not spelled like te reo
 function syllables(word) {
 	const out = [];
 	let i = 0, c = "", ct = "";
@@ -68,37 +74,52 @@ function syllables(word) {
 			if (c) return null;
 			c = ch === "r" ? "R" : ch; ct = ch; i++; continue;
 		}
-		if (VOWEL[ch]) { out.push({ c, v: ch, t: ct + ch }); c = ""; ct = ""; i++; continue; }
+		if (VOWEL[ch]) {
+			const prev = out[out.length - 1];
+			// a short second vowel straight after a vowel can glide with it
+			if (!c && prev && !prev.v2 && VOWEL[ch] && !PLAIN[ch] && PAIRS.has((PLAIN[prev.v] || prev.v) + ch)) {
+				prev.v2 = ch; prev.t += ch; i++; continue;
+			}
+			out.push({ c, v: ch, t: ct + ch }); c = ""; ct = ""; i++; continue;
+		}
 		return null;
 	}
 	return c || !out.length ? null : out;
 }
+// stress: the first long vowel or gliding pair, otherwise the first syllable
 function stressAt(syl) {
-	for (let k = 0; k < syl.length; k++) {
-		if (PLAIN[syl[k].v]) return k; // long vowel
-		const next = syl[k + 1];
-		if (next && !next.c && PAIRS.has((PLAIN[syl[k].v] || syl[k].v) + (PLAIN[next.v] || next.v))) return k; // vowel pair
-	}
+	for (let k = 0; k < syl.length; k++) if (PLAIN[syl[k].v] || syl[k].v2) return k;
 	return 0;
 }
-// Whole phrase → eSpeak input: Māori words become [[phonemes]], anything else is left to eSpeak
+function sound(x) {
+	if (!x.v2) return x.c + VOWEL[x.v];
+	return x.c + (!PLAIN[x.v] && GLIDE[x.v + x.v2] ? GLIDE[x.v + x.v2] : VOWEL[x.v] + VOWEL[x.v2]);
+}
+const clean = (w) => w.toLowerCase().replace(/[‘’'"]/g, "");
+// Phrase → eSpeak input. Each run of Māori words between punctuation becomes one
+// [[...]] with no word gaps; anything not spelled like te reo is left to eSpeak.
 function pananaInput(text) {
-	return text.split(/(\s+|[.,?!;:]+)/).map((part) => {
-		if (!part || /^\s+$/.test(part)) return part;
-		if (/^[.,?!;:]+$/.test(part)) return part;
-		const syl = syllables(part.toLowerCase().replace(/[‘’'"]/g, ""));
-		if (!syl) return part;
-		const s = stressAt(syl);
-		return "[[" + syl.map((x, k) => (k === s ? "'" : "") + x.c + VOWEL[x.v]).join("") + "]]";
+	return text.split(/([.,?!;:]+)/).map((chunk) => {
+		if (/^[.,?!;:]+$/.test(chunk)) return chunk + " ";
+		const out = [];
+		let run = "";
+		chunk.split(/\s+/).filter(Boolean).forEach((w) => {
+			const syl = syllables(clean(w));
+			if (!syl) { if (run) out.push("[[" + run + "]]"); run = ""; out.push(w); return; }
+			const s = stressAt(syl);
+			run += syl.map((x, k) => (k === s ? "'" : "") + sound(x)).join("");
+		});
+		if (run) out.push("[[" + run + "]]");
+		return out.join(" ");
 	}).join("");
 }
 function breakdown(text) {
 	return text.split(/\s+/).filter(Boolean).map((w) => {
-		const syl = syllables(w.toLowerCase().replace(/[^a-zāēīōū]/g, ""));
+		const syl = syllables(clean(w).replace(/[^a-zāēīōū]/g, ""));
 		if (!syl) return w;
 		const s = stressAt(syl);
 		return syl.map((x, k) => (k === s ? x.t.toUpperCase() : x.t)).join("·");
-	}).join("  ");
+	}).join(" ‿ ");
 }
 
 // ---- page ----------------------------------------------------------------
