@@ -2779,6 +2779,7 @@
 				return '<li class="member"><div class="member-main"><strong>' + esc(g.name) + '</strong><div class="muted small">' + plural(g.count, "member") + " · owner @" + esc(g.owner) + "</div></div>" +
 					'<button class="btn danger-sm" data-action="admin-group-delete" data-id="' + esc(g.id) + '" data-name="' + esc(g.name) + '">Delete</button></li>';
 			}).join("") + "</ul>" : "") + "</details>";
+		html += '<p class="small"><a href="/panana/voice-test/">🔊 Voice test (experimental)</a> — try a computer voice for te reo, no AI.</p>';
 		html += '<details><summary>Reset a member\'s password</summary><form id="admin-form" class="mini-form">' +
 			'<input name="username" autocapitalize="none" autocorrect="off" placeholder="Their username" required>' +
 			'<input name="password" type="text" minlength="8" placeholder="New password (8+ characters)" required>' +

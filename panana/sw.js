@@ -3,7 +3,7 @@
  * the cache in the background, so updates appear on the next launch.
  * Bump VERSION when the file list changes.
  */
-var VERSION = "panana-v25";
+var VERSION = "panana-v26";
 var FILES = [
 	"./",
 	"index.html",
@@ -42,6 +42,8 @@ self.addEventListener("fetch", function (e) {
 	if (req.method !== "GET" || url.origin !== self.location.origin) return;
 	// Never cache the API (sign-in state, progress, leaderboard) or the login page.
 	if (url.pathname.indexOf("/api/") === 0 || url.pathname.indexOf("/panana/login") === 0) return;
+	// the experimental voice test (a 9 MB engine) isn't kept for offline use
+	if (url.pathname.indexOf("/panana/voice-test/") === 0) return;
 	e.respondWith(
 		caches.open(VERSION).then(function (cache) {
 			return cache.match(req, { ignoreSearch: true }).then(function (hit) {

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+	<meta name="color-scheme" content="light dark" />
+	<meta name="robots" content="noindex, nofollow" />
+	<title>Voice test · Panana</title>
+	<link rel="icon" href="/panana/icons/icon.svg" type="image/svg+xml" />
+	<link rel="stylesheet" href="/panana/app.css" />
+	<link rel="stylesheet" href="voice-test.css" />
+</head>
+<body>
+	<main class="vt">
+		<p><a class="back" href="/panana/">‹ Panana</a></p>
+		<h1>🔊 Voice test <span class="muted small">experimental</span></h1>
+		<p class="lead">A computer voice for te reo Māori, made by <b>eSpeak NG</b>, an open-source speech engine. It follows pronunciation rules and runs on your phone — <b>no AI, and nothing is sent anywhere</b>. This page is only for judging whether it's good enough to use in the app.</p>
+
+		<section class="card">
+			<h2>Two ways to read a word</h2>
+			<ul class="modes">
+				<li><b class="tag a">A · eSpeak rules</b> eSpeak's own (beta) Māori rules. They put the stress near the end of the word and run some vowels together (koe → "kwe").</li>
+				<li><b class="tag b">B · Panana rules</b> The app's own syllable breakdown: every vowel kept, and the stress on the first long vowel or vowel pair, otherwise the first syllable (MŌ-re-na, WHĀ-nau, KO-e).</li>
+			</ul>
+			<p class="muted small">Listen to both, then compare with the speaker on Te Aka ↗. Neither should go into the app unless it sounds right to a fluent speaker.</p>
+		</section>
+
+		<section class="card controls">
+			<label>Speed <output id="rate-out">130</output><input id="rate" type="range" min="80" max="200" value="130"></label>
+			<label>Pitch <output id="pitch-out">50</output><input id="pitch" type="range" min="10" max="90" value="50"></label>
+			<label>Voice
+				<select id="variant">
+					<option value="">Default (male)</option>
+					<option value="+f3">Female</option>
+					<option value="+m3">Male 2</option>
+					<option value="+f2">Female 2</option>
+				</select>
+			</label>
+			<p id="status" class="muted small" role="status">Loading the voice engine (about 9 MB, the first time only)…</p>
+		</section>
+
+		<section class="card">
+			<h2>Try anything</h2>
+			<form id="free" class="mini-form">
+				<input id="free-text" lang="mi" autocapitalize="off" autocorrect="off" spellcheck="false" value="Kia ora, kei te pēhea koe?">
+				<div class="macrons" id="macrons"></div>
+				<div class="btn-row">
+					<button class="btn" type="button" data-say="a" data-src="free">▶ A · eSpeak</button>
+					<button class="btn primary" type="button" data-say="b" data-src="free">▶ B · Panana</button>
+				</div>
+				<p class="phon muted small" id="free-phon"></p>
+			</form>
+		</section>
+
+		<section class="card">
+			<h2>Words from the app</h2>
+			<input id="filter" class="filter" placeholder="Filter (e.g. whānau, kai, tau…)" autocapitalize="off" autocorrect="off" spellcheck="false">
+			<ul class="words" id="words"></ul>
+			<button class="btn" id="more" hidden>Show more</button>
+		</section>
+
+		<p class="muted small">Voice engine: <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> (GPL-3.0), compiled for the web by <a href="https://github.com/ianmarmour/espeak-ng.js" target="_blank" rel="noopener">espeak-ng.js</a> — licence: <a href="LICENSE-espeak-ng.txt">LICENSE-espeak-ng.txt</a>.</p>
+	</main>
+	<script src="/panana/deck.js"></script>
+	<script type="module" src="voice-test.js"></script>
+</body>
+</html>

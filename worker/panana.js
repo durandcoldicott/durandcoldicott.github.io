@@ -116,9 +116,12 @@ const CSP = [
 	"form-action 'self'",
 	"frame-ancestors 'none'",
 ].join("; ");
-function secured(res) {
+// The experimental voice test runs a WebAssembly speech engine, which needs
+// 'wasm-unsafe-eval' (WebAssembly only — ordinary JavaScript eval stays blocked).
+const CSP_VOICE_TEST = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'");
+function secured(res, path) {
 	const out = new Response(res.body, res);
-	out.headers.set("Content-Security-Policy", CSP);
+	out.headers.set("Content-Security-Policy", path && path.startsWith("/panana/voice-test/") ? CSP_VOICE_TEST : CSP);
 	out.headers.set("X-Content-Type-Options", "nosniff");
 	out.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 	out.headers.set("X-Frame-Options", "DENY");
@@ -1177,7 +1180,7 @@ export async function handlePanana(request, env, url) {
 		if (PUBLIC_PAGES.has(path) || path.startsWith("/panana/icons/")) return secured(await env.ASSETS.fetch(request));
 		if (kvOf(env)) await ensureStore(env);
 		const session = kvOf(env) ? await getSession(request, env) : null;
-		if (session) return secured(await env.ASSETS.fetch(request));
+		if (session) return secured(await env.ASSETS.fetch(request), path);
 		const accept = request.headers.get("Accept") || "";
 		if (request.method === "GET" && accept.includes("text/html")) {
 			return new Response(null, { status: 302, headers: { Location: "/panana/login", "Cache-Control": "no-store" } });
