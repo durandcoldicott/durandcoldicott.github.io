@@ -532,3 +532,25 @@ summary { cursor: pointer; color: var(--brand-text); font-weight: 600; padding: 
 .dem-scene.guide .ds-zone { border-color: var(--brand); }
 .dem-guide { margin: 12px 0 4px; padding: 12px; border-radius: 14px; background: var(--surface-2); }
 .dem-guide p { margin: 8px 0 0; text-align: center; }
+
+/* Aku Kōrero */
+.korero-list { padding: 6px 12px 12px; }
+.korero-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 2px; color: inherit; font: inherit; cursor: pointer; }
+.korero-row.empty { opacity: .85; }
+.korero-row.empty strong { color: var(--muted); }
+.kr-icon { font-size: 1.6rem; width: 2rem; text-align: center; flex-shrink: 0; }
+.kr-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.korero-add { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.korero-nudge { margin: 4px 0 18px; padding: 10px 12px; border-radius: 12px; background: var(--brand-soft); }
+.korero-form textarea, .korero-form select { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); color: inherit; line-height: 1.5; }
+.korero-form label { display: flex; flex-direction: column; gap: 6px; }
+.korero-form .macrons { display: flex; gap: 6px; flex-wrap: wrap; }
+.kp-modes .chip { white-space: nowrap; }
+.korero-text { font-size: 1.2rem; line-height: 1.6; }
+.korero-text .k-line { margin: 0 0 8px; }
+.korero-text .k-en { margin: -4px 0 10px; color: var(--muted); font-size: .95rem; font-style: italic; }
+.kw.hidden { font: inherit; color: var(--brand-text); background: var(--surface-2); border: 0; border-radius: 6px; padding: 0 4px; cursor: pointer; }
+.kw-gap { letter-spacing: .05em; opacity: .7; }
+.k-next { display: block; width: 100%; text-align: left; font: inherit; font-size: 1rem; font-weight: 700; padding: 14px; margin: 4px 0 8px; border-radius: 12px; border: 2px dashed var(--brand); background: var(--brand-soft); color: inherit; cursor: pointer; }
+.kp-ctl { margin: 8px 0; flex-wrap: wrap; }
+.korero-done .grades { margin-top: 8px; }
