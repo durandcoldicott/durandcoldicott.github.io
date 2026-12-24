@@ -113,6 +113,7 @@
 			proverbs: [],    // indexes unlocked
 			settings: { goal: 10, newPerDay: 5, hideFromBoard: false, sound: true },
 			stats: { sessions: 0, perfect: 0, typedPerfect: 0, bestStreak: 0, answers: 0, right: 0, weeksWon: 0, wonWeek: "" },
+			korero: [],      // Aku Kōrero: the person's own karakia, pepeha, waiata…
 		};
 	}
 
@@ -1457,7 +1458,7 @@
 			document.body.classList.remove("in-session");
 			var html = "";
 			if (view === "home") html = renderHome();
-			else if (view === "topics") html = topicView ? renderTopic(topicView) : renderTopics();
+			else if (view === "topics") html = koreroView ? renderKorero() : topicView ? renderTopic(topicView) : renderTopics();
 			else if (view === "ropu") html = renderRopu();
 			else if (view === "progress") html = renderProgress();
 			else if (view === "more") html = renderMore();
@@ -1569,6 +1570,11 @@
 		html += "</div></section>";
 
 		html += standing();
+		var kDue = koreroDueList();
+		if (kDue.length) {
+			html += '<button class="card standing" data-action="korero-open" data-id="' + esc(kDue[0].id) + '"><span class="standing-icon">📜</span>' +
+				'<span><span class="eyebrow">Rehearse your kōrero</span><br>' + (kDue.length === 1 ? koreroLabel(kDue[0]).replace(/^\S+ /, "") : plural(kDue.length, "kōrero") + " to say from memory") + '</span><span class="chev">›</span></button>';
+		}
 		var mistakes = mistakeCards().length;
 		if (mistakes) {
 			html += '<button class="card standing mistakes-card" data-action="start" data-mode="mistakes"><span class="standing-icon">🎯</span>' +
@@ -1601,6 +1607,246 @@
 	}
 
 	// ---------------------------------------------------------------------
+	// Aku Kōrero: each person's own karakia, pepeha, waiata, mihi… kept in
+	// their (private, synced) progress, with ways to rehearse and memorise
+	// them and a spaced-repetition reminder for each one.
+	// ---------------------------------------------------------------------
+	var KORERO_KINDS = {
+		karakia: { icon: "🙏", mi: "Karakia", en: "prayer / incantation" },
+		pepeha: { icon: "⛰️", mi: "Pepeha", en: "where I'm from: maunga, awa, iwi…" },
+		waiata: { icon: "🎵", mi: "Waiata", en: "song" },
+		mihi: { icon: "👋", mi: "Mihi", en: "greeting / short speech" },
+		other: { icon: "📜", mi: "Kōrero", en: "anything else to remember" },
+	};
+	// Taumata 2 asks for a karakia for each of these
+	var KARAKIA_SLOTS = [
+		{ id: "timatanga", icon: "🌅", mi: "Karakia tīmatanga", en: "to open / welcome" },
+		{ id: "kai", icon: "🍽️", mi: "Karakia mō te kai", en: "before food" },
+		{ id: "whakamutunga", icon: "🌙", mi: "Karakia whakamutunga", en: "to close" },
+	];
+	var KARAKIA_SOURCES = [
+		["Te Puni Kōkiri", "https://www.tpk.govt.nz/mo-te-puni-kokiri/karakia/he-karakia"],
+		["University of Otago", "https://www.otago.ac.nz/maori/world/te-reo-maori/karakia-prayers"],
+		["Playcentre", "https://www.playcentre.org.nz/wp-content/uploads/2022/04/Karakia.pdf"],
+	];
+	var PEPEHA_OUTLINE = "Ko ___ te maunga\nKo ___ te awa\nKo ___ te waka\nKo ___ te iwi\nKo ___ te hapū\nKo ___ te marae\nNō ___ ahau\nKo ___ tōku ingoa";
+	var KORERO_MAX = 40, KORERO_TEXT_MAX = 4000;
+
+	var koreroView = null; // null | { mode: "edit"|"view", id, kind, slot } — shown inside the Kaupapa tab
+	var kp = null;         // rehearsal state for the open kōrero
+
+	function koreroList() { return (state.korero || []).filter(function (k) { return !k.deleted; }); }
+	function koreroById(id) { return koreroList().filter(function (k) { return k.id === id; })[0] || null; }
+	function koreroDue(k) { return !!k.text.trim() && (!k.due || k.due <= todayKey()); }
+	function koreroDueList() { return koreroList().filter(koreroDue); }
+	function koreroLines(k) { return k.text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean); }
+	function slotOf(id) { return KARAKIA_SLOTS.filter(function (s) { return s.id === id; })[0] || null; }
+	function koreroLabel(k) {
+		var s = k.kind === "karakia" && slotOf(k.slot);
+		return (s ? s.icon : (KORERO_KINDS[k.kind] || KORERO_KINDS.other).icon) + " " + esc(k.title || (s ? s.mi : (KORERO_KINDS[k.kind] || KORERO_KINDS.other).mi));
+	}
+	function inDays(n) { return n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; }
+	function daysUntil(key) { var n = 0, k = todayKey(); while (k < key && n < 400) { k = addDays(k, 1); n++; } return n; }
+
+	// Kaupapa: the Aku Kōrero section
+	function renderKoreroSection() {
+		var list = koreroList(), due = koreroDueList().length;
+		var html = '<h2 class="section-title first">Aku Kōrero <span class="muted small">My karakia, pepeha &amp; waiata</span></h2>' +
+			'<p class="muted small">Save your own kōrero and Panana helps you learn it by heart, reminding you to rehearse it. Only you can see them.</p>' +
+			'<section class="card korero-list">';
+		// the three karakia Taumata 2 asks for
+		KARAKIA_SLOTS.forEach(function (s) {
+			var k = list.filter(function (x) { return x.kind === "karakia" && x.slot === s.id; })[0];
+			html += k ? koreroRow(k) :
+				'<button class="korero-row empty" data-action="korero-new" data-kind="karakia" data-slot="' + s.id + '"><span class="kr-icon">' + s.icon + '</span>' +
+				'<span class="kr-main"><strong>' + s.mi + '</strong><span class="muted small">' + s.en + " · Taumata 2 — tap to add yours</span></span><span class=\"chev\">＋</span></button>";
+		});
+		list.filter(function (x) { return !(x.kind === "karakia" && slotOf(x.slot) && list.filter(function (y) { return y.kind === "karakia" && y.slot === x.slot; })[0] === x); })
+			.forEach(function (k) { html += koreroRow(k); });
+		html += '<div class="korero-add">' + ["pepeha", "waiata", "mihi", "karakia", "other"].map(function (kind) {
+			return '<button class="chip" data-action="korero-new" data-kind="' + kind + '">＋ ' + KORERO_KINDS[kind].mi + "</button>";
+		}).join("") + "</div>" +
+			(due ? '<p class="small center">📜 ' + plural(due, "kōrero") + " to rehearse today</p>" : "") + "</section>";
+		return html;
+	}
+	function koreroRow(k) {
+		var sub = !k.text.trim() ? "Not written yet" :
+			koreroDue(k) ? '<b class="good-text">Rehearse today</b>' : "Next rehearsal " + inDays(daysUntil(k.due));
+		return '<button class="korero-row" data-action="korero-open" data-id="' + esc(k.id) + '"><span class="kr-icon">' + koreroLabel(k).split(" ")[0] + "</span>" +
+			'<span class="kr-main"><strong>' + esc(k.title || (slotOf(k.slot) || KORERO_KINDS[k.kind] || KORERO_KINDS.other).mi) + "</strong>" +
+			'<span class="muted small">' + (KORERO_KINDS[k.kind] || KORERO_KINDS.other).mi + " · " + sub + (k.rehearsals ? " · rehearsed " + plural(k.rehearsals, "time") : "") + "</span></span><span class=\"chev\">›</span></button>";
+	}
+
+	function renderKorero() {
+		var v = koreroView;
+		var k = v.id ? koreroById(v.id) : null;
+		if (v.mode === "edit") return renderKoreroEdit(k, v);
+		if (!k) { koreroView = null; return renderTopics(); }
+		return renderKoreroView(k);
+	}
+
+	function renderKoreroEdit(k, v) {
+		var kind = k ? k.kind : v.kind || "other", slot = k ? k.slot : v.slot || "";
+		var s = kind === "karakia" && slotOf(slot);
+		var title = k ? k.title : s ? s.mi : "";
+		var text = k ? k.text : kind === "pepeha" ? PEPEHA_OUTLINE : "";
+		var html = '<main class="page korero-page"><button class="back" data-action="korero-back">‹ ' + (k ? "Back" : "Topics") + "</button>" +
+			"<h1>" + (k ? "Edit" : "Add") + " " + (s ? s.mi : KORERO_KINDS[kind].mi.toLowerCase()) + "</h1>" +
+			'<form id="korero-form" class="card mini-form korero-form">' +
+			'<input type="hidden" name="kid" value="' + esc(k ? k.id : "") + '"><input type="hidden" name="slot" value="' + esc(slot) + '">' +
+			'<label class="small">Type<select name="kind">' + Object.keys(KORERO_KINDS).map(function (x) {
+				return '<option value="' + x + '"' + (x === kind ? " selected" : "") + ">" + KORERO_KINDS[x].mi + " — " + KORERO_KINDS[x].en + "</option>";
+			}).join("") + "</select></label>" +
+			'<label class="small">Title<input name="title" maxlength="80" value="' + esc(title) + '" placeholder="e.g. Whakataka te hau, My pepeha"></label>' +
+			'<label class="small">The words <span class="muted">(one line per line — that\'s how you\'ll rehearse it)</span>' +
+			'<textarea name="text" rows="9" lang="mi" spellcheck="false" maxlength="' + KORERO_TEXT_MAX + '" required>' + esc(text) + "</textarea></label>" +
+			'<div class="macrons">' + ["ā", "ē", "ī", "ō", "ū"].map(function (m) { return '<button type="button" class="chip" data-action="korero-macron" data-m="' + m + '">' + m + "</button>"; }).join("") + "</div>" +
+			'<label class="small">Meaning in English <span class="muted">(optional)</span><textarea name="en" rows="4" maxlength="' + KORERO_TEXT_MAX + '">' + esc(k ? k.en || "" : "") + "</textarea></label>" +
+			'<label class="small">Notes <span class="muted">(optional — where it\'s from, when it\'s used)</span><input name="notes" maxlength="300" value="' + esc(k ? k.notes || "" : "") + '"></label>' +
+			'<button class="btn primary big" type="submit">Save</button>' +
+			(k ? '<button class="btn danger" type="button" data-action="korero-delete">Delete…</button>' : "") + "</form>";
+		if (kind === "karakia") {
+			html += '<section class="card"><h2>Choosing a karakia</h2><p class="small">Karakia differ between iwi, kura and kaiako, so the app doesn\'t supply one — <b>ask your kaiako which version your class uses</b>, or choose one from a trusted source:</p><ul class="small">' +
+				KARAKIA_SOURCES.map(function (x) { return '<li><a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + " ↗</a></li>"; }).join("") + "</ul></section>";
+		} else if (kind === "pepeha") {
+			html += '<section class="card"><h2>Your pepeha</h2><p class="small">Replace each ___ with your own maunga, awa, waka and so on, and remove any lines that don\'t fit you. If your ancestors are from overseas, a line like <b>Nō Kōtirana ōku tūpuna</b> (my ancestors are from Scotland) works well. Check it with your kaiako.</p></section>';
+		} else if (kind === "waiata") {
+			html += '<section class="card"><p class="small">Your waiata is saved privately for your own learning — it isn\'t shared with anyone.</p></section>';
+		}
+		return html + "</main>";
+	}
+
+	// Rehearsal modes
+	var KP_MODES = [["read", "Pānui", "Read"], ["letters", "Reta tuatahi", "First letters"], ["fade", "Mimiti", "Fade out"], ["lines", "Rārangi", "Line by line"]];
+	function kpReset(mode) { kp = { mode: mode || (kp && kp.mode) || "read", shown: {}, fade: 1, line: 0, en: false, revealed: false }; }
+	// spread hidden words through the text instead of hiding them in a block
+	function fadeHidden(i, level) { return level >= 4 || ((i * 7 + 3) % 4) < level; }
+
+	function renderKoreroView(k) {
+		if (!kp || kp.id !== k.id) { kpReset("read"); kp.id = k.id; }
+		var lines = koreroLines(k), enLines = (k.en || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+		var html = '<main class="page korero-page"><button class="back" data-action="korero-back">‹ Topics</button>' +
+			'<h1 class="korero-title">' + koreroLabel(k) + "</h1>" +
+			'<p class="muted small">' + (KORERO_KINDS[k.kind] || KORERO_KINDS.other).mi + (k.notes ? " · " + esc(k.notes) : "") +
+			" · " + (koreroDue(k) ? '<b class="good-text">rehearse today</b>' : "next rehearsal " + inDays(daysUntil(k.due))) + "</p>" +
+			'<div class="choices kp-modes">' + KP_MODES.map(function (m) {
+				return '<button class="chip' + (kp.mode === m[0] ? " active" : "") + '" data-action="kp-mode" data-mode="' + m[0] + '">' + m[1] + ' <span class="muted small">' + m[2] + "</span></button>";
+			}).join("") + "</div>";
+		html += '<section class="card korero-text" lang="mi">';
+		var wi = 0;
+		var word = function (w) {
+			var i = wi++;
+			var hide = kp.mode === "letters" ? !kp.shown[i] : kp.mode === "fade" ? fadeHidden(i, kp.fade) && !kp.shown[i] : false;
+			if (!hide) return '<span class="kw">' + esc(w) + "</span>";
+			var shownPart = kp.mode === "letters" ? w.match(/^[^A-Za-zĀĒĪŌŪāēīōū]*[A-Za-zĀĒĪŌŪāēīōū]?/)[0] : "";
+			var tail = w.match(/[.,;:!?—–-]+$/);
+			return '<button class="kw hidden" data-action="kp-word" data-i="' + i + '">' + esc(shownPart) + '<span class="kw-gap">' + "_".repeat(Math.max(2, Math.min(8, w.length - shownPart.length))) + "</span>" + (tail ? esc(tail[0]) : "") + "</button>";
+		};
+		lines.forEach(function (line, li) {
+			if (kp.mode === "lines" && li > kp.line) return;
+			var hiddenLine = kp.mode === "lines" && li === kp.line && !kp.revealed;
+			if (hiddenLine) {
+				line.split(/\s+/).forEach(function () { wi++; });
+				html += '<button class="k-line k-next" data-action="kp-reveal">' + (li === 0 ? "How does it start?" : "What comes next?") + ' <span class="muted small">Say it, then tap to check</span></button>';
+				return;
+			}
+			html += '<p class="k-line">' + line.split(/\s+/).map(word).join(" ") + "</p>";
+			if (kp.en && enLines[li]) html += '<p class="k-en">' + esc(enLines[li]) + "</p>";
+		});
+		if (kp.en && enLines.length > lines.length) enLines.slice(lines.length).forEach(function (l) { html += '<p class="k-en">' + esc(l) + "</p>"; });
+		html += "</section>";
+		// mode controls
+		var ctl = [];
+		if (k.en) ctl.push('<button class="btn" data-action="kp-en">' + (kp.en ? "Hide" : "Show") + " English</button>");
+		if (kp.mode === "letters" || kp.mode === "fade") ctl.push('<button class="btn" data-action="kp-show-all">Show all</button>', '<button class="btn" data-action="kp-hide-all">Hide again</button>');
+		if (kp.mode === "fade") ctl.unshift('<button class="btn primary" data-action="kp-fade-more"' + (kp.fade >= 4 ? " disabled" : "") + ">Fade more (" + kp.fade * 25 + "% hidden)</button>");
+		if (kp.mode === "lines") {
+			if (kp.revealed && kp.line < lines.length - 1) ctl.unshift('<button class="btn primary" data-action="kp-next-line">Next line ›</button>');
+			if (kp.line > 0 || kp.revealed) ctl.push('<button class="btn" data-action="kp-restart">Start again</button>');
+		}
+		html += '<div class="btn-row kp-ctl">' + ctl.join("") + "</div>";
+		html += '<p class="muted small">' + {
+			read: "Read it aloud a few times, then try another mode.",
+			letters: "Only the first letter of each word shows. Say the whole thing; tap a word if you're stuck.",
+			fade: "Some words are hidden. Say the whole thing, then fade more until it's all from memory.",
+			lines: "Say each line from memory, then tap to check it.",
+		}[kp.mode] + "</p>";
+		// finish: how did it go?
+		html += '<section class="card korero-done"><h2>Finished rehearsing?</h2><p class="small">How well did you know it?</p><div class="grades">' +
+			'<button class="grade g0" data-action="kp-grade" data-g="0">Not yet</button><button class="grade g1" data-action="kp-grade" data-g="1">Shaky</button>' +
+			'<button class="grade g2" data-action="kp-grade" data-g="2">Good</button><button class="grade g3" data-action="kp-grade" data-g="3">By heart</button></div></section>' +
+			'<div class="btn-row"><button class="btn" data-action="korero-edit">Edit</button></div></main>';
+		return html;
+	}
+
+	// After a rehearsal: schedule the next one (like flashcards) and count it toward today's goal
+	function koreroGrade(k, g) {
+		var iv = k.interval || 0;
+		if (g === 0) iv = 0;
+		else if (g === 1) iv = Math.max(1, Math.round(iv * 1.2));
+		else if (g === 2) iv = iv ? Math.round(iv * 2.2) : 1;
+		else iv = iv ? Math.round(iv * 3) : 3;
+		iv = Math.min(iv, 120);
+		k.interval = iv;
+		k.due = addDays(todayKey(), iv);
+		k.rehearsals = (k.rehearsals || 0) + 1;
+		k.last = todayKey();
+		k.updated = Date.now();
+		// a rehearsal is worth a few answers toward the daily goal
+		var d = today(), xp = 15;
+		state.xp += xp; d.xp += xp; d.reviews += 5;
+		if (!d.met && d.reviews >= state.settings.goal) {
+			d.met = true; state.xp += 20; d.xp += 20;
+			var st = currentStreak();
+			if (st > state.stats.bestStreak) state.stats.bestStreak = st;
+			var pi = proverbIndex(todayKey());
+			if (state.proverbs.indexOf(pi) === -1) state.proverbs.push(pi);
+			sfx("goal");
+			toast("🎯 Daily goal reached! Next rehearsal " + inDays(iv) + ".");
+		} else {
+			sfx("correct");
+			toast("+" + xp + " XP · next rehearsal " + inDays(iv) + ".");
+		}
+		save();
+	}
+
+	function koreroSave(form) {
+		var d = formData(form);
+		var text = String(d.text || "").replace(/\r/g, "").slice(0, KORERO_TEXT_MAX);
+		if (!text.trim()) { toast("Add the words first."); return; }
+		state.korero = state.korero || [];
+		var k = d.kid ? koreroById(d.kid) : null;
+		if (!k) {
+			if (koreroList().length >= KORERO_MAX) { toast("You can keep up to " + KORERO_MAX + " kōrero."); return; }
+			k = { id: "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: todayKey(), due: todayKey(), interval: 0, rehearsals: 0 };
+			state.korero.push(k);
+		}
+		k.kind = KORERO_KINDS[d.kind] ? d.kind : "other";
+		k.slot = k.kind === "karakia" ? d.slot || "" : "";
+		k.title = String(d.title || "").trim().slice(0, 80);
+		k.text = text;
+		k.en = String(d.en || "").replace(/\r/g, "").slice(0, KORERO_TEXT_MAX);
+		k.notes = String(d.notes || "").trim().slice(0, 300);
+		k.updated = Date.now();
+		save();
+		toast("Saved.");
+		koreroView = { mode: "view", id: k.id };
+		kpReset("read"); kp.id = k.id;
+		render();
+	}
+
+	// Sync: keep every kōrero from both copies; the most recently changed version wins
+	function mergeKorero(a, b) {
+		var byId = {};
+		(a || []).concat(b || []).forEach(function (k) {
+			if (!k || !k.id) return;
+			var cur = byId[k.id];
+			if (!cur || (k.updated || 0) > (cur.updated || 0)) byId[k.id] = k;
+		});
+		return Object.keys(byId).map(function (id) { return byId[id]; });
+	}
+
+	// ---------------------------------------------------------------------
 	// UI: topics
 	// ---------------------------------------------------------------------
 	function topicNode(t, i) {
@@ -1617,9 +1863,9 @@
 		var path = TOPICS.filter(function (t) { return t.group === "path"; });
 		var kupu = TOPICS.filter(function (t) { return t.group === "kupu"; });
 		var levelled = TOPICS.filter(function (t) { return t.group === "levels"; });
-		var html = '<main class="page"><h1>Kaupapa <span class="muted small">Topics</span></h1>';
+		var html = '<main class="page"><h1>Kaupapa <span class="muted small">Topics</span></h1>' + renderKoreroSection();
 		if (levelled.length) {
-			html += '<h2 class="section-title first">Ngā Taumata <span class="muted small">Levels</span></h2>' +
+			html += '<h2 class="section-title">Ngā Taumata <span class="muted small">Levels</span></h2>' +
 				'<p class="muted small">Words and sentences that build on each other. Today\'s lesson moves on to the next level once you\'ve practised ' + Math.round(LEVEL_UNLOCK * 100) + '% of the one before — but you can open any topic and study it now.</p>';
 			for (var lvN = 1; lvN <= MAX_LEVEL; lvN++) {
 				var ts = levelTopics(lvN);
@@ -1631,6 +1877,11 @@
 					'<div class="path">';
 				ts.forEach(function (t, i) { html += topicNode(t, i); });
 				html += "</div>";
+				if (lvN === 2) {
+					var haveK = KARAKIA_SLOTS.filter(function (sl) { return koreroList().some(function (x) { return x.kind === "karakia" && x.slot === sl.id && x.text.trim(); }); }).length;
+					html += '<p class="small korero-nudge">🙏 Taumata 2 also asks you to know a karakia to open, one for kai and one to close' +
+						(haveK === 3 ? ' — all three are in Aku Kōrero. Ka pai!' : ' — <button class="link-btn" data-action="tab" data-tab="topics">add yours in Aku Kōrero</button> (' + haveK + "/3 so far).") + "</p>";
+				}
 			}
 		}
 		html += '<h2 class="section-title">Ngā Kaupapa <span class="muted small">Word topics</span></h2>' +
@@ -2034,6 +2285,7 @@
 			case "tab":
 				view = el.getAttribute("data-tab");
 				topicView = null;
+				koreroView = null;
 				render();
 				if (view === "ropu") { loadGroups().then(function () { refreshBoard(true); if (!session && view === "ropu") render(true); }); }
 				else if (view === "home") refreshBoard();
@@ -2147,6 +2399,39 @@
 				break;
 			}
 			case "topic": topicView = el.getAttribute("data-topic"); render(); break;
+			case "korero-new": view = "topics"; koreroView = { mode: "edit", kind: el.getAttribute("data-kind"), slot: el.getAttribute("data-slot") || "" }; render(); break;
+			case "korero-open": view = "topics"; koreroView = { mode: "view", id: el.getAttribute("data-id") }; kpReset("read"); kp.id = koreroView.id; render(); break;
+			case "korero-edit": koreroView = { mode: "edit", id: koreroView.id }; render(); break;
+			case "korero-back": koreroView = koreroView && koreroView.mode === "edit" && koreroView.id ? { mode: "view", id: koreroView.id } : null; render(); break;
+			case "korero-macron": {
+				var fld = lastKoreroField || document.querySelector("#korero-form textarea[name=text]");
+				if (fld) {
+					var m1 = el.getAttribute("data-m"), a1 = fld.selectionStart != null ? fld.selectionStart : fld.value.length, b1 = fld.selectionEnd != null ? fld.selectionEnd : a1;
+					fld.value = fld.value.slice(0, a1) + m1 + fld.value.slice(b1);
+					fld.focus(); fld.setSelectionRange(a1 + 1, a1 + 1);
+				}
+				break;
+			}
+			case "korero-delete": {
+				var kd = koreroById(koreroView.id);
+				if (!kd) break;
+				dangerConfirm({ title: "Delete “" + (kd.title || "this kōrero") + "”?", body: "It's removed from all your devices.", word: "DELETE", button: "Delete" }, function (done) {
+					// keep a blank tombstone so another device's copy doesn't bring it back
+					kd.deleted = true; kd.text = ""; kd.en = ""; kd.title = ""; kd.notes = ""; kd.updated = Date.now();
+					save(); done(); koreroView = null; toast("Deleted."); render();
+				});
+				break;
+			}
+			case "kp-mode": kpReset(el.getAttribute("data-mode")); kp.id = koreroView.id; render(true); break;
+			case "kp-word": kp.shown[+el.getAttribute("data-i")] = true; render(true); break;
+			case "kp-show-all": kp.shown = {}; for (var wi2 = 0; wi2 < 4000; wi2++) kp.shown[wi2] = true; render(true); break;
+			case "kp-hide-all": kp.shown = {}; render(true); break;
+			case "kp-fade-more": kp.fade = Math.min(4, kp.fade + 1); kp.shown = {}; render(true); break;
+			case "kp-en": kp.en = !kp.en; render(true); break;
+			case "kp-reveal": kp.revealed = true; render(true); break;
+			case "kp-next-line": kp.line++; kp.revealed = false; render(true); break;
+			case "kp-restart": kp.line = 0; kp.revealed = false; render(true); break;
+			case "kp-grade": { var kg = koreroById(koreroView.id); if (kg) { koreroGrade(kg, +el.getAttribute("data-g")); koreroView = null; render(); } break; }
 			case "back": topicView = null; render(); break;
 			case "start": startSession(el.getAttribute("data-mode"), el.getAttribute("data-topic")); break;
 			case "quit": quitSession(); break;
@@ -2204,11 +2489,13 @@
 			case "reset":
 				dangerConfirm({
 					title: "Reset all progress?",
-					body: "This wipes every word you've learned, your streak, XP and achievements, on all your devices. Your account stays. Tip: export a backup first.",
+					body: "This wipes every word you've learned, your streak, XP and achievements, on all your devices. Your account and your saved kōrero stay. Tip: export a backup first.",
 					word: "RESET",
 					button: "Reset everything",
 				}, function (done) {
+					var keepKorero = state.korero || [];
 					state = defaultState();
+					state.korero = keepKorero;
 					save();
 					pushNow();
 					done();
@@ -2228,6 +2515,10 @@
 		}
 	});
 
+	// remember which kōrero box the macron buttons should type into
+	var lastKoreroField = null;
+	root.addEventListener("focusin", function (e) { if (e.target.closest && e.target.closest("#korero-form") && /TEXTAREA|INPUT/.test(e.target.tagName)) lastKoreroField = e.target; });
+
 	root.addEventListener("submit", function (e) {
 		e.preventDefault();
 		var form = e.target;
@@ -2237,7 +2528,8 @@
 		} else if (form.id === "report-form") {
 			var rd = formData(form), ctxR = reportContext(session.current);
 			sendFeedback({ kind: "correction", message: rd.message, about: ctxR.about, card: ctxR.card }, form);
-		} else if (form.id === "password-form") changePassword(form);
+		} else if (form.id === "korero-form") koreroSave(form);
+		else if (form.id === "password-form") changePassword(form);
 		else if (form.id === "admin-form") adminReset(form);
 		else if (form.id === "group-create") {
 			api("POST", "groups/create", { name: formData(form).name }).then(function (r) { if (groupDone(r, "🎉 “" + r.data.group.name + "” is ready — share the invite to get people in.")) afterGroupChange(r.data.group.id); });
@@ -2343,6 +2635,7 @@
 		(older.proverbs || []).forEach(function (k) { if (m.proverbs.indexOf(k) === -1) m.proverbs.push(k); });
 		var oa = older.achievements || {};
 		Object.keys(oa).forEach(function (k) { if (!m.achievements[k] || oa[k] < m.achievements[k]) m.achievements[k] = oa[k]; });
+		m.korero = mergeKorero(a.korero, b.korero);
 		var os = older.stats || {};
 		Object.keys(os).forEach(function (k) {
 			if (typeof os[k] === "number") m.stats[k] = Math.max(m.stats[k] || 0, os[k]);
