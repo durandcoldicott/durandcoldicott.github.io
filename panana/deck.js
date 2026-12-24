@@ -989,7 +989,7 @@ window.REO_DECK = {
 			cards: [
 				["wā", "time / period of time", { lookup: "wā" }],
 				["karaka", "o'clock", { lookup: "karaka", note: "The same word as clock (and orange). Ko te whitu karaka = it's seven o'clock." }],
-				["meneti", "minute(s)", { alt: ["miniti"], lookup: "meneti", note: "Some older texts spell it miniti. Like ngā words, it doesn't change for more than one." }],
+				["meneti", "minute(s)", { lookup: "meneti", variants: { miniti: "miniti is an older spelling — the dictionary spelling is meneti" }, note: "Spelled meneti (the dictionary spelling). You may also hear or see miniti, an older spelling. Like ngā words, it doesn't change for more than one." }],
 				["haurua", "half (half past)", { lookup: "haurua", note: "Ko te haurua mai i te ono = half past six." }],
 				["hauwhā", "quarter", { lookup: "hauwhā", note: "Quarter past: hauwhā mai i te… Quarter to: hauwhā ki te…" }],
 				["mai i te", "past (the hour)", { lookup: "mai", note: "Literally 'from the' — counting minutes on from the hour." }],

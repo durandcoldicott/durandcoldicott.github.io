@@ -43,6 +43,8 @@
 				mi: raw[0],
 				en: raw[1],
 				alt: extra.alt || [],
+				// older or less common spellings: accepted as "almost", with a nudge
+				variants: extra.variants || {},
 				note: extra.note || "",
 				lookup: extra.lookup || raw[0].replace(/_+/g, "").replace(/[?!.,]/g, "").replace(/\s+/g, " ").trim(),
 				ex: extra.ex || "",
@@ -1904,7 +1906,8 @@
 	function feedback(cur) {
 		var card = cur.card;
 		var msg;
-		if (cur.correct && cur.macronSlip) msg = "Almost! Watch the macrons:";
+		if (cur.correct && cur.variantNote) msg = "Almost! " + esc(cur.variantNote) + ":";
+		else if (cur.correct && cur.macronSlip) msg = "Almost! Watch the macrons:";
 		else if (cur.correct) msg = cur.praise || (cur.praise = pick(["Ka pai!", "Tika!", "Tino pai!", "Ka rawe!", "Koia kei a koe!"]));
 		else msg = "Not quite. The answer:";
 		var anim = cur.fbAnimated ? "" : " anim";
@@ -1971,7 +1974,17 @@
 		var answers = [cur.card.mi].concat(cur.card.alt).map(normalise);
 		var exact = answers.indexOf(t) !== -1;
 		var loose = !exact && answers.map(stripMacrons).indexOf(stripMacrons(t)) !== -1;
-		if (exact) {
+		var variant = null;
+		if (!exact && !loose) {
+			Object.keys(cur.card.variants || {}).forEach(function (v) {
+				if (stripMacrons(normalise(v)) === stripMacrons(t)) variant = cur.card.variants[v];
+			});
+		}
+		if (variant) {
+			cur.macronSlip = true;
+			cur.variantNote = variant;
+			record(true, 1, 8);
+		} else if (exact) {
 			state.stats.typedPerfect++;
 			record(true, 2, 15);
 		} else if (loose) {
@@ -2779,6 +2792,7 @@
 				return '<li class="member"><div class="member-main"><strong>' + esc(g.name) + '</strong><div class="muted small">' + plural(g.count, "member") + " · owner @" + esc(g.owner) + "</div></div>" +
 					'<button class="btn danger-sm" data-action="admin-group-delete" data-id="' + esc(g.id) + '" data-name="' + esc(g.name) + '">Delete</button></li>';
 			}).join("") + "</ul>" : "") + "</details>";
+		html += '<p class="small"><a href="/panana/voice-test/">🔊 Voice test (experimental)</a> — try a computer voice for te reo, no AI.</p>';
 		html += '<details><summary>Reset a member\'s password</summary><form id="admin-form" class="mini-form">' +
 			'<input name="username" autocapitalize="none" autocorrect="off" placeholder="Their username" required>' +
 			'<input name="password" type="text" minlength="8" placeholder="New password (8+ characters)" required>' +

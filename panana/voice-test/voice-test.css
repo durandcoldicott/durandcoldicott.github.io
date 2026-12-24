@@ -1,0 +1,25 @@
+.vt { max-width: 640px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px 48px; }
+.vt h1 { margin: 4px 0 8px; }
+.vt .lead { margin: 0 0 12px; }
+.vt .back { text-decoration: none; font-weight: 600; }
+.vt .modes { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 10px; }
+.vt .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; margin-right: 6px; font-size: .85rem; }
+.vt .tag.a { background: var(--surface-2); }
+.vt .tag.b { background: var(--brand); color: var(--brand-ink); }
+.vt .controls { display: grid; gap: 10px; }
+.vt .controls label { display: grid; grid-template-columns: 4.5em 3em 1fr; align-items: center; gap: 8px; font-weight: 600; }
+.vt .controls select { grid-column: 2 / 4; font: inherit; padding: 8px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface-2); color: inherit; }
+.vt .controls p { margin: 0; }
+.vt #free-text, .vt .filter { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); color: inherit; }
+.vt .macrons { display: flex; gap: 6px; flex-wrap: wrap; }
+.vt .phon { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 6px 0 0; word-break: break-word; }
+.vt .words { list-style: none; padding: 0; margin: 10px 0 0; }
+.vt .words li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.vt .words li:first-child { border-top: 0; }
+.vt .w-mi { font-weight: 700; font-size: 1.1rem; }
+.vt .w-en { color: var(--muted); font-size: .9rem; }
+.vt .w-syl { font-size: .85rem; color: var(--brand-text); }
+.vt .w-btns { display: flex; gap: 6px; grid-row: 1 / span 3; grid-column: 2; }
+.vt .w-btns .btn { min-width: 52px; padding: 8px 10px; }
+.vt .btn.playing { outline: 3px solid var(--brand); }
+.vt .teaka { font-size: .85rem; }
