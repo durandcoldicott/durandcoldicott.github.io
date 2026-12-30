@@ -554,3 +554,11 @@ summary { cursor: pointer; color: var(--brand-text); font-weight: 600; padding: 
 .k-next { display: block; width: 100%; text-align: left; font: inherit; font-size: 1rem; font-weight: 700; padding: 14px; margin: 4px 0 8px; border-radius: 12px; border: 2px dashed var(--brand); background: var(--brand-soft); color: inherit; cursor: pointer; }
 .kp-ctl { margin: 8px 0; flex-wrap: wrap; }
 .korero-done .grades { margin-top: 8px; }
+
+/* Ā me Ō guide */
+.ao-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 12px 0 4px; padding: 12px; border-radius: 14px; background: var(--surface-2); }
+.ao-guide h3 { margin: 0 0 6px; font-size: 1rem; }
+.ao-guide ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: .9rem; }
+.ao-guide ul .muted { display: block; font-size: .78rem; }
+.ao-guide p { margin: 6px 0 0; }
+.ao-guide .ao-either, .ao-guide .ao-src { grid-column: 1 / -1; }

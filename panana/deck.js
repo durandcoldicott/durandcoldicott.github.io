@@ -858,6 +858,40 @@ window.REO_DECK = {
 			],
 		},
 		{
+			// Which possessive category, ā or ō? Categories and examples follow
+			// kupu.maori.nz (the A/O categories), learn.maori.nz (words that can be
+			// either) and Te Whanake (parts of a whole, clothing, buildings), with the
+			// common class mnemonics: He Kura Te Mokopuna (ā) and ngā kawekawe o te
+			// wheke (ō, the 8 W's).
+			id: "ao",
+			group: "levels",
+			level: 3,
+			picQuiz: false,
+			mi: "Ā me Ō",
+			en: "Which category: ā or ō?",
+			icon: "🐙",
+			cards: [
+				["hangarau", "ā category: man-made objects & technology (not clothes, transport or buildings)", { lookup: "hangarau", note: "H in He Kura Te Mokopuna. tāku pene (my pen), tāku rorohiko (my computer)." }],
+				["kai", "ā category: food and drink (but not drinking water)", { lookup: "kai", note: "K in He Kura Te Mokopuna. tāku kai (my food), āku āporo (my apples)." }],
+				["tautetanga", "ā category: those in your care: children, grandchildren, pets, students", { lookup: "tautetanga", note: "T in He Kura Te Mokopuna. Anyone of a younger generation, or anything you look after: tāku tamaiti (my child), tāku kurī (my dog)." }],
+				["mahi", "ā category: actions and work you do", { lookup: "mahi", note: "M in He Kura Te Mokopuna. tāku mahi (my work)." }],
+				["whakaruruhau", "ō category: shelter: houses, buildings, beds", { lookup: "whakaruruhau", note: "One of the 8 W's (ngā kawekawe o te wheke). You're inside or on it, so it surrounds you: tōku whare (my house), tōku moenga (my bed)." }],
+				["waka", "ō category: transport: cars, buses, bikes, a horse you ride", { lookup: "waka", note: "One of the 8 W's. tōku motukā (my car), tōku pahi (my bus)." }],
+				["whakarākei", "ō category: adornment: clothes, hats, jewellery", { lookup: "whakarākei", note: "One of the 8 W's. Clothing belongs with your body: tōku pōtae (my hat), ōku tōkena (my socks)." }],
+				["whakaahua", "ō category: thoughts, feelings, your name and qualities", { lookup: "whakaahua", note: "One of the 8 W's. tōku ingoa (my name), ōku whakaaro (my thoughts)." }],
+				["wāhanga", "ō category: parts of a whole, like parts of your body", { lookup: "wāhanga", note: "One of the 8 W's. tōku ringa (my hand), ōku karu (my eyes); and ngā ika o te moana (the fish of the ocean)." }],
+				["wāhi", "ō category: places and land", { lookup: "wāhi", note: "One of the 8 W's. tōku whenua (my land), tōku marae (my marae)." }],
+				["whanaunga", "ō category: relatives of your generation and above, and friends", { lookup: "whanaunga", note: "One of the 8 W's. tōku māmā (my mum), ōku mātua (my parents), tōku hoa (my friend). Younger generations (children, grandchildren) are ā." }],
+				["whakaora", "ō category: things that heal or keep you well, like drinking water", { lookup: "whakaora", note: "One of the 8 W's. tōku wai (my water) — the exception to food and drink being ā." }],
+				{ gen: "aoWhich", mi: "tāku / tōku / āku / ōku ___?", en: "My ___: is it ā or ō?",
+					note: "Ask what the thing is to you. Something you made, eat, use, do or look after → ā. Something that surrounds, carries, dresses or is part of you, a place, or family your generation and up → ō. Then t- for one thing, no t- for more than one.",
+					ex: "tāku pene · tōku motukā · āku tamariki · ōku mātua", exEn: "my pen · my car · my children · my parents" },
+				{ gen: "aoCategory", mi: "Ā, ō — which category?", en: "Name the category (He Kura Te Mokopuna, or one of the 8 W's)",
+					note: "ā: Hangarau, Kai, Tautetanga, Mahi. ō: Whakaruruhau, Waka, Whakarākei, Whakaahua, Wāhanga, Wāhi, Whanaunga, Whakaora.",
+					ex: "pene → ā · Hangarau", exEn: "a pen is a man-made object" },
+			],
+		},
+		{
 			id: "moku",
 			picQuiz: false, // pictures here illustrate; they don't clearly translate
 			group: "levels",
