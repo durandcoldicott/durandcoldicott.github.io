@@ -681,6 +681,69 @@
 	var O_NOUNS = ["orig-pōtae", "bits-kaka", "bits-tarau", "bits-tōkena", "orig-tīhāte", "pupuri-mōwhiti", "wahi-whare", "orig-paihikara", "orig-motukā", "wild-waka", "orig-kutarere"];
 	var A_NOUNS = ["orig-pene", "bits-pene-rākau", "orig-pukapuka", "kai-āporo", "kai-panana", "hua-rōpere", "orig-tiakarete", "wild-kurī", "wild-ngeru", "bits-kapu", "bits-kitā", "orig-whutupōro", "tuwahi-pōro"];
 
+	// Ā me Ō: possessive categories (kupu.maori.nz, learn.maori.nz, Te Whanake)
+	var AO_CATS = {
+		hangarau: { side: "ā", mi: "Hangarau", short: "man-made objects & technology" },
+		kai: { side: "ā", mi: "Kai", short: "food & drink (not drinking water)" },
+		tautetanga: { side: "ā", mi: "Tautetanga", short: "those in your care" },
+		mahi: { side: "ā", mi: "Mahi", short: "actions & work" },
+		whakaruruhau: { side: "ō", mi: "Whakaruruhau", short: "shelter: houses, buildings, beds" },
+		waka: { side: "ō", mi: "Waka", short: "transport" },
+		whakarakei: { side: "ō", mi: "Whakarākei", short: "adornment: clothes, jewellery" },
+		whakaahua: { side: "ō", mi: "Whakaahua", short: "thoughts, feelings, name, qualities" },
+		wahanga: { side: "ō", mi: "Wāhanga", short: "parts of a whole (e.g. body parts)" },
+		wahi: { side: "ō", mi: "Wāhi", short: "places & land" },
+		whanaunga: { side: "ō", mi: "Whanaunga", short: "relatives your generation & above, friends" },
+		whakaora: { side: "ō", mi: "Whakaora", short: "healing & wellbeing (drinking water)" },
+	};
+	var AO_CARD = { hangarau: "ao-hangarau", kai: "ao-kai", tautetanga: "ao-tautetanga", mahi: "ao-mahi", whakaruruhau: "ao-whakaruruhau", waka: "ao-waka",
+		whakarakei: "ao-whakarākei", whakaahua: "ao-whakaahua", wahanga: "ao-wāhanga", wahi: "ao-wāhi", whanaunga: "ao-whanaunga", whakaora: "ao-whakaora" };
+	// [word, English, picture, category, more than one?, why (optional)]
+	var AO_ITEMS = [
+		["pene", "pen", "🖊️", "hangarau", false, "A pen is a small man-made object."],
+		["kapu", "mug", "☕", "hangarau"], ["naihi", "knife", "🔪", "hangarau"], ["moni", "money", "💰", "hangarau"],
+		["rorohiko", "computer", "💻", "hangarau"], ["pukapuka", "book", "📖", "hangarau"], ["waea", "phone", "📱", "hangarau"],
+		["kai", "food", "🍲", "kai"], ["āporo", "apple", "🍎", "kai"], ["panana", "banana", "🍌", "kai"],
+		["tamaiti", "child", "🧒", "tautetanga", false, "Children are a younger generation, in your care."],
+		["tamariki", "children", "🧒🧒", "tautetanga", true, "Children are a younger generation, in your care."],
+		["mokopuna", "grandchild", "👶", "tautetanga", false, "Grandchildren are a younger generation."],
+		["kurī", "dog (pet)", "🐕", "tautetanga", false, "Pets are in your care."], ["ngeru", "cat (pet)", "🐈", "tautetanga", false, "Pets are in your care."],
+		["mahi", "work", "🛠️", "mahi"],
+		["whare", "house", "🏠", "whakaruruhau"], ["moenga", "bed", "🛏️", "whakaruruhau", false, "A bed holds your body — like shelter, it goes with ō."], ["kura", "school", "🏫", "whakaruruhau"],
+		["motukā", "car", "🚗", "waka", false, "A car is a form of transport."], ["pahi", "bus", "🚌", "waka"], ["paihikara", "bike", "🚲", "waka"],
+		["pōtae", "hat", "🧢", "whakarakei"], ["tīhāte", "t-shirt", "👕", "whakarakei"], ["tōkena", "socks", "🧦", "whakarakei", true], ["hū", "shoes", "👟", "whakarakei", true],
+		["ingoa", "name", "🏷️", "whakaahua"], ["whakaaro", "thoughts", "💭", "whakaahua", true], ["reo", "voice / language", "🗣️", "whakaahua"],
+		["ringa", "hand", "✋", "wahanga", false, "Your hand is part of you."], ["waewae", "foot", "🦶", "wahanga"], ["karu", "eyes", "👀", "wahanga", true], ["makawe", "hair", "💇", "wahanga", true],
+		["whenua", "land", "🏞️", "wahi"], ["marae", "marae", "🏘️", "wahi"],
+		["māmā", "mum", "👩", "whanaunga", false, "Parents are a generation above you."], ["pāpā", "dad", "👨", "whanaunga", false, "Parents are a generation above you."],
+		["mātua", "parents", "👩👨", "whanaunga", true, "Parents are a generation above you."],
+		["tuakana", "older sibling (same gender)", "🧑", "whanaunga", false, "Siblings are your own generation."], ["hoa", "friend", "🤝", "whanaunga"],
+		["tūpuna", "ancestors", "👵👴", "whanaunga", true, "Ancestors are generations above you."],
+		["wai", "drinking water", "💧", "whakaora", false, "Drinking water is the exception: food and drink are ā, but water is ō."],
+	];
+	// The same thing can go either way: the relationship decides (learn.maori.nz)
+	var AO_EITHER = [
+		["hōiho", "horse (the one I ride)", "🐎", "waka", false, "A horse you ride is transport. (A pet horse would be tāku hōiho.)"],
+		["hōiho", "horse (my pet)", "🐎", "tautetanga", false, "A pet is in your care. (A horse you ride would be tōku hōiho.)"],
+		["tūru", "chair (the one I sit on)", "🪑", "sit", false, "You sit on it, so it holds your body. (A chair you made would be tāku tūru.)"],
+		["tūru", "chair (one I made)", "🪑", "hangarau", false, "You made it, so it's your man-made object. (A chair you sit on would be tōku tūru.)"],
+	];
+	function aoSide(cat) { return cat === "sit" ? "ō" : AO_CATS[cat].side; }
+	function aoWord(side, many) { return side === "ā" ? (many ? "āku" : "tāku") : (many ? "ōku" : "tōku"); }
+	function aoCatLabel(cat) { return cat === "sit" ? "ō · something you sit on (holds your body)" : AO_CATS[cat].side + " · " + AO_CATS[cat].mi + " — " + AO_CATS[cat].short; }
+	function aoGuide() {
+		var col = function (side) {
+			return Object.keys(AO_CATS).filter(function (k) { return AO_CATS[k].side === side; })
+				.map(function (k) { return "<li><b>" + AO_CATS[k].mi + "</b> <span class=\"muted\">" + esc(AO_CATS[k].short) + "</span></li>"; }).join("");
+		};
+		return '<div class="ao-guide"><div><h3>ā · <span class="muted small">He Kura Te Mokopuna</span></h3><ul>' + col("ā") + "</ul>" +
+			'<p class="small">tāku (one) · āku (many)</p></div>' +
+			'<div><h3>ō · <span class="muted small">ngā kawekawe o te wheke 🐙</span></h3><ul>' + col("ō") + "</ul>" +
+			'<p class="small">tōku (one) · ōku (many)</p></div>' +
+			'<p class="small ao-either"><b>Same thing, either way</b> — it depends on the relationship: <b>tōku tūru</b> (a chair I sit on) · <b>tāku tūru</b> (a chair I made); <b>tōku hōiho</b> (a horse I ride) · <b>tāku hōiho</b> (my pet horse).</p>' +
+			'<p class="muted small ao-src">Sources: kupu.maori.nz, learn.maori.nz, Te Whanake.</p></div>';
+	}
+
 	// Tūpou scenes: speaker 🗣️, listener 👂, others 🧍
 	var PRONOUNS = [
 		["tupou-ahau", "ahau", "🗣️", "me"], ["tupou-koe", "koe", "👂", "you (1)"], ["tupou-ia", "ia", "🧍", "him / her"],
@@ -789,6 +852,9 @@
 			case "timeRead":
 				return { ok: known("tewa-karaka") && knownHours().length >= 3 && timeMinuteKinds().length >= 1,
 					need: "Learn karaka (o'clock) and a few numbers 1–12 first." };
+			case "aoWhich": return { ok: true, need: "" };
+			case "aoCategory":
+				return { ok: Object.keys(AO_CARD).filter(function (k) { return known(AO_CARD[k]); }).length >= 4, need: "Learn 4 of the categories (Hangarau, Kai, Whakaruruhau, Waka…) first." };
 			case "tokohia":
 				var ppl = PEOPLE.filter(function (x) { return known(x[0]); }).length;
 				return { ok: nums >= 3 && ppl >= 2, need: "Learn 3 numbers and 2 people words (Te Whānau) first." };
@@ -1067,7 +1133,23 @@
 			var picC = th.pic || "";
 			q = { visual: many ? picC + picC : picC, many: many, ask: "Say: " + enC, answer: ansC, wrong: wrongC, en: enC };
 		}
-		if (card.gen === "bigNumber") {
+		if (card.gen === "aoWhich" || card.gen === "aoCategory") {
+			var pool2 = card.gen === "aoCategory"
+				? AO_ITEMS.concat(AO_EITHER).filter(function (it) { return it[3] !== "sit" && known(AO_CARD[it[3]]); })
+				: AO_ITEMS.concat(AO_EITHER, AO_EITHER); // either-way items come up a bit more often
+			var it = pick(pool2);
+			var side = aoSide(it[3]), many = !!it[4], phrase = aoWord(side, many) + " " + it[0];
+			var why = (side === "ā" ? "Ā" : "Ō") + " — " + aoCatLabel(it[3]).replace(/^[āō] · /, "") + ". " + (it[5] ? it[5] + " " : "") + "→ " + phrase + " (my " + it[1].replace(/ —.*$/, "").replace(/ \(.*\)$/, "") + ").";
+			if (card.gen === "aoWhich") {
+				var wrongA = ["tāku", "tōku", "āku", "ōku"].map(function (w) { return w + " " + it[0]; }).filter(function (x) { return x !== phrase; });
+				q = { visual: it[2], cue: "my " + it[1] + (many ? " (more than one)" : ""), ask: "Tāku, tōku, āku or ōku?", answer: phrase, wrong: wrongA, mcOnly: true, en: why };
+			} else {
+				var otherSame = Object.keys(AO_CATS).filter(function (k) { return k !== it[3] && AO_CATS[k].side === side; });
+				var otherSide = Object.keys(AO_CATS).filter(function (k) { return AO_CATS[k].side !== side; });
+				var wrongC = shuffle(otherSame).slice(0, 1).concat(shuffle(otherSide).slice(0, 2)).map(aoCatLabel);
+				q = { visual: it[2], cue: it[0] + " — " + it[1], ask: "Which category?", answer: aoCatLabel(it[3]), wrong: wrongC, mcOnly: true, sayText: phrase, en: why };
+			}
+		} else if (card.gen === "bigNumber") {
 			var bn = pick(bigNumbers().length ? bigNumbers() : [20]);
 			var bt = Math.floor(bn / 10), bo = bn % 10;
 			var wrongB = [];
@@ -2044,6 +2126,7 @@
 		if (card.pic && !(session && session.current && session.current.ex === "intro")) html += '<div class="pic small-pic" aria-hidden="true">' + card.pic + "</div>";
 		if (card.note) html += '<p class="note">' + esc(card.note) + "</p>";
 		if (card.gen === "time" || card.gen === "timeRead") html += clockGuide();
+		if (card.gen === "aoWhich" || card.gen === "aoCategory" || card.topic === "ao") html += aoGuide();
 		if (card.gen === "demonstrative" || card.gen === "demoWhich" || /^hua-(tēnei|tēnā|tērā|ēnei|ēnā|ērā)$/.test(card.id)) html += demGuide();
 		if (card.ex) html += '<p class="ex"><b>' + esc(card.ex) + "</b><br><span class=\"muted\">" + esc(card.exEn) + "</span></p>";
 		if (!card.gen) html += '<a class="teaka" href="' + teAkaUrl(card) + '" target="_blank" rel="noopener">Look up “' + esc(card.lookup) + '” in Te Aka ↗</a>';
