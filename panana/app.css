@@ -562,3 +562,13 @@ summary { cursor: pointer; color: var(--brand-text); font-weight: 600; padding: 
 .ao-guide ul .muted { display: block; font-size: .78rem; }
 .ao-guide p { margin: 6px 0 0; }
 .ao-guide .ao-either, .ao-guide .ao-src { grid-column: 1 / -1; }
+
+/* Pronoun scenes: who's in the box? */
+.pr-scene { display: flex; align-items: flex-end; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 1rem; letter-spacing: 0; margin: 4px auto; }
+.pr-box { display: flex; gap: 6px; padding: 10px 12px 6px; border: 3px dashed var(--brand); border-radius: 18px; background: var(--brand-soft); }
+.pr-out { display: flex; gap: 6px; opacity: .45; padding-bottom: 6px; }
+.pr-person { display: flex; flex-direction: column; align-items: center; min-width: 3rem; }
+.pr-icon { font-size: 2.4rem; line-height: 1.1; }
+.pr-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.pr-box .pr-label { color: var(--brand-text); }
+.pr-key { font-size: .8rem; color: var(--muted); margin-top: 8px; letter-spacing: 0; }

@@ -752,6 +752,30 @@
 		["tupou-mātou", "mātou", "🗣️🧍🧍", "me + others, not you"], ["tupou-tātou", "tātou", "🗣️👂🧍", "me + you + others"],
 		["tupou-koutou", "koutou", "👂👂👂", "you (3+)"], ["tupou-rātou", "rātou", "🧍🧍🧍", "them (3+)"]];
 
+	// Pronoun scenes: everyone in the conversation, with a box around the
+	// people the word refers to. me = the speaker, you = the person spoken to.
+	var PRONOUN_SCENES = {
+		ahau: { inn: ["me"], out: ["you"], say: "Just me (the one speaking)" },
+		koe: { inn: ["you"], out: ["me"], say: "Just you (the one I'm talking to)" },
+		ia: { inn: ["other"], out: ["me", "you"], say: "One other person (not me, not you)" },
+		"māua": { inn: ["me", "other"], out: ["you"], say: "2: me and one other, but not you" },
+		"tāua": { inn: ["me", "you"], out: ["other"], say: "2: me and you" },
+		"kōrua": { inn: ["you", "you"], out: ["me"], say: "2: the two of you I'm talking to" },
+		"rāua": { inn: ["other", "other"], out: ["me", "you"], say: "2 others (not me, not you)" },
+		"mātou": { inn: ["me", "other", "other"], out: ["you"], say: "3 or more: me and others, but not you" },
+		"tātou": { inn: ["me", "you", "other"], out: [], say: "3 or more: me, you and others" },
+		koutou: { inn: ["you", "you", "you"], out: ["me"], say: "3 or more: all of you I'm talking to" },
+		"rātou": { inn: ["other", "other", "other"], out: ["me", "you"], say: "3 or more others (not me, not you)" },
+	};
+	var PR_ROLE = { me: ["🗣️", "me"], you: ["🧑", "you"], other: ["🧍", "other"] };
+	function pronounScene(sc) {
+		var person = function (r) { return '<span class="pr-person"><span class="pr-icon">' + PR_ROLE[r][0] + '</span><span class="pr-label">' + PR_ROLE[r][1] + "</span></span>"; };
+		return '<div class="pr-scene" role="img" aria-label="' + esc(sc.say) + '">' +
+			'<div class="pr-box">' + sc.inn.map(person).join("") + "</div>" +
+			(sc.out.length ? '<div class="pr-out">' + sc.out.map(person).join("") + "</div>" : "") + "</div>" +
+			'<div class="pr-key">🗣️ me = speaking · 🧑 you = being spoken to · 🧍 someone else</div>';
+	}
+
 	// Tohutohu: [card, Māori, English, needs a place (ki te) / person (ki a) / nothing]
 	var COMMANDS = [
 		["tohutohu-tikina", "Tikina", "Fetch", ""], ["tohutohu-hurihia", "Hurihia", "Turn", ""],
@@ -1093,8 +1117,10 @@
 			var pr = pick(knownP);
 			var wrongP = shuffle(PRONOUNS.filter(function (x) { return x !== pr; })).sort(function (a, b) { return (known(b[0]) ? 1 : 0) - (known(a[0]) ? 1 : 0); })
 				.slice(0, 3).map(function (x) { return x[1]; });
-			q = { visual: pr[2], cue: "🗣️ me (speaking) · 👂 you (listening) · 🧍 someone else", ask: "Which pronoun?", answer: pr[1], wrong: wrongP, mcOnly: true,
-				en: pr[3] + " → " + pr[1] + " (" + firstGloss(CARD_BY_ID[pr[0]].en) + ")." };
+			var sc = PRONOUN_SCENES[pr[1]];
+			q = { visual: pronounScene(sc), cue: sc.say, ask: "Which word means the people in the box?", answer: pr[1], wrong: wrongP, mcOnly: true,
+				en: sc.say + " → " + pr[1] + " (" + firstGloss(CARD_BY_ID[pr[0]].en) + ").",
+				rule: "Count who's in the box (1, 2, or 3+), then check: am I (the speaker) in it? Are you (the person I'm talking to) in it? tāua / tātou = me and you · māua / mātou = me, not you · kōrua / koutou = you (the people I'm talking to) · rāua / rātou = others, not me or you." };
 		}
 		if (card.gen === "command") {
 			var cmds = COMMANDS.filter(function (c) { return known(c[0]); });
@@ -2232,7 +2258,7 @@
 			'<div class="sayit-row">' + sayIt(q.sayText || q.answer, "How to say the answer") + "</div>" +
 			'<p class="fb-note">' + esc(q.en) + "</p>" +
 			(q.alts && q.alts.length ? '<p class="fb-note">Also correct: ' + esc(q.alts[0]) + "</p>" : "") +
-			(cur.correct ? "" : '<p class="fb-note">Pattern: ' + esc(cur.card.mi) + "</p>") +
+			(cur.correct ? "" : q.rule ? '<p class="fb-note"><b>How to tell:</b> ' + esc(q.rule) + "</p>" : '<p class="fb-note">Pattern: ' + esc(cur.card.mi) + "</p>") +
 			reportBlock(cur) +
 			'<button class="btn primary big" data-action="next">Continue</button></div>';
 	}
